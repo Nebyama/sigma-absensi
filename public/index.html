@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGMA – Sistem Absensi Mahasiswa Terintegrasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #0D2B55;
+  --blue:   #1565C0;
+  --teal:   #0288D1;
+  --teal2:  #00B4D8;
+  --mint:   #00E5FF;
+  --white:  #FFFFFF;
+  --bg:     #F0F5FA;
+  --card:   #FFFFFF;
+  --text:   #1A2E44;
+  --muted:  #607D8B;
+  --border: #D8E6F0;
+  --green:  #00C896;
+  --orange: #FF8C42;
+  --red:    #FF4757;
+  --yellow: #FFD60A;
+  --shadow: 0 4px 24px rgba(13,43,85,0.10);
+  --shadow-lg: 0 12px 40px rgba(13,43,85,0.18);
+  --r: 16px;
+  --r-sm: 10px;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --sidebar-w: 240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font)}
+a{text-decoration:none;color:inherit}
+
+/* ─── LOADING ─ */
+#loading-screen{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;transition:opacity .4s}
+#loading-screen .logo-big{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--navy)}
+#loading-screen p{color:rgba(255,255,255,.7);font-size:14px}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.2);border-top-color:var(--teal2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── LOGIN PAGE ─ */
+#login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy) 0%,#1a3f6f 60%,var(--blue) 100%);padding:20px}
+.login-card{background:var(--white);border-radius:24px;padding:40px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)}
+.login-brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.login-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--navy)}
+.login-brand h1{font-size:22px;font-weight:800;color:var(--navy)}
+.login-brand p{font-size:11px;color:var(--muted);margin-top:2px}
+.login-card h2{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.login-card .subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.form-group input,.form-group select{width:100%;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:11px 14px;font-size:14px;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal);background:var(--white)}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;border:none;border-radius:var(--r-sm);padding:13px;font-size:15px;font-weight:700;letter-spacing:.3px;box-shadow:0 4px 16px rgba(2,136,209,.35);transition:transform .15s,box-shadow .15s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(2,136,209,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.demo-accounts{margin-top:24px;background:var(--bg);border-radius:var(--r-sm);padding:14px}
+.demo-accounts h4{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.demo-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;border-radius:6px;padding:6px 8px}
+.demo-row:last-child{border-bottom:none}
+.demo-row:hover{background:var(--border)}
+.demo-badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;min-width:60px;text-align:center}
+.badge-admin{background:rgba(255,71,87,.12);color:var(--red)}
+.badge-dosen{background:rgba(2,136,209,.12);color:var(--teal)}
+.badge-mhs{background:rgba(0,200,150,.12);color:var(--green)}
+.demo-info{font-size:11px;color:var(--muted)}
+.demo-info strong{color:var(--text);font-weight:600}
+.error-msg{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.2);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:16px;display:none}
+
+/* ─── APP SHELL ─ */
+#app-shell{display:none;min-height:100vh}
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:linear-gradient(180deg,var(--navy) 0%,#0f3060 100%);display:flex;flex-direction:column;z-index:100;overflow-y:auto;overflow-x:hidden;transition:transform .3s}
+.sidebar-header{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand{display:flex;align-items:center;gap:12px}
+.sidebar-logo-box{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy);font-size:14px;flex-shrink:0}
+.sidebar-brand-name{font-size:17px;font-weight:800;color:#fff}
+.sidebar-brand-sub{font-size:9px;color:rgba(255,255,255,.4);margin-top:1px;line-height:1.3}
+.sidebar-nav{flex:1;padding:12px 0}
+.sidebar-section-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;padding:8px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:1px 10px;border-radius:10px;cursor:pointer;transition:all .2s;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.06)}
+.nav-item.active{background:linear-gradient(135deg,rgba(2,136,209,.3),rgba(21,101,192,.2))}
+.nav-item .ni-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-item .ni-label{font-size:13px;font-weight:600;color:rgba(255,255,255,.65)}
+.nav-item.active .ni-label{color:var(--teal2)}
+.nav-item .ni-badge{margin-left:auto;background:var(--teal);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px}
+.sidebar-user{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:13px;flex-shrink:0}
+.sidebar-user-name{font-size:12px;font-weight:700;color:#fff}
+.sidebar-user-role{font-size:10px;color:rgba(255,255,255,.4)}
+.sidebar-logout{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.4);font-size:16px;cursor:pointer;padding:4px;border-radius:6px;transition:color .2s}
+.sidebar-logout:hover{color:var(--red)}
+
+/* Main content */
+.main-content{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin .3s}
+.topbar{background:var(--white);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar-left h2{font-size:18px;font-weight:800;color:var(--navy)}
+.topbar-left .breadcrumb{font-size:11px;color:var(--muted);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.notif-btn{width:38px;height:38px;border-radius:10px;background:var(--bg);border:none;font-size:18px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:background .2s}
+.notif-btn:hover{background:var(--border)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.topbar-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:13px;cursor:pointer}
+.page-body{padding:24px 28px;flex:1}
+
+/* ─── BOTTOM NAV (MOBILE) ─ */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);z-index:100;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.bottom-nav-inner{display:flex;justify-content:space-around}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:4px 0;border:none;background:none;transition:transform .15s}
+.bn-item:active{transform:scale(.9)}
+.bn-icon{font-size:20px;line-height:1}
+.bn-label{font-size:9px;font-weight:600;color:var(--muted)}
+.bn-item.active .bn-label{color:var(--teal)}
+.bn-item.active .bn-icon{filter:drop-shadow(0 0 4px rgba(2,136,209,.5))}
+
+/* ─── CARDS & STATS ─ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-14px;right:-14px;width:70px;height:70px;border-radius:50%;background:rgba(2,136,209,.06)}
+.stat-icon{font-size:24px;margin-bottom:10px}
+.stat-val{font-size:28px;font-weight:800;color:var(--navy);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:5px;font-weight:500}
+.stat-change{font-size:11px;color:var(--green);font-weight:700;margin-top:6px}
+.stat-change.down{color:var(--orange)}
+
+/* ─── TABLE ─ */
+.table-card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.table-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.table-header h3{font-size:15px;font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;border-bottom:2px solid var(--border)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--bg)}
+tbody td{padding:10px 12px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+.td-mono{font-family:var(--mono);font-size:11px}
+
+/* ─── BADGES ─ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:rgba(0,200,150,.12);color:var(--green)}
+.badge-orange{background:rgba(255,140,66,.12);color:var(--orange)}
+.badge-red{background:rgba(255,71,87,.12);color:var(--red)}
+.badge-blue{background:rgba(2,136,209,.12);color:var(--teal)}
+.badge-gray{background:rgba(96,125,139,.12);color:var(--muted)}
+.badge-navy{background:rgba(13,43,85,.1);color:var(--navy)}
+
+/* ─── BUTTONS ─ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r-sm);font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .2s}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;box-shadow:0 4px 12px rgba(2,136,209,.3)}
+.btn-teal:hover{box-shadow:0 6px 16px rgba(2,136,209,.4);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg);color:var(--navy);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-red{background:linear-gradient(135deg,#C62828,#E53935);color:#fff;box-shadow:0 4px 12px rgba(198,40,40,.3)}
+.btn-green{background:linear-gradient(135deg,#00897B,#00C896);color:#fff;box-shadow:0 4px 12px rgba(0,200,150,.3)}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ─── PROGRESS BAR ─ */
+.prog-wrap{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* ─── ATTENDANCE BANNER ─ */
+.att-banner{background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:var(--r);padding:20px 24px;display:flex;align-items:center;gap:16px;margin-bottom:20px;color:#fff}
+.att-banner .big-pct{font-size:48px;font-weight:800;line-height:1}
+.att-banner .info p{font-size:13px;color:rgba(255,255,255,.8);margin-top:4px}
+.att-banner .info h3{font-size:15px;font-weight:600}
+
+/* ─── COURSE CARDS ─ */
+.course-list{display:flex;flex-direction:column;gap:10px}
+.course-card{background:var(--card);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(13,43,85,.06);border-left:4px solid transparent;transition:box-shadow .2s}
+.course-card:hover{box-shadow:var(--shadow)}
+.course-card.aman{border-left-color:var(--green)}
+.course-card.waspada{border-left-color:var(--orange)}
+.course-card.kritis{border-left-color:var(--red)}
+.c-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.c-body{flex:1;min-width:0}
+.c-name{font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.c-pct{font-size:13px;font-weight:800;padding:3px 10px;border-radius:8px;flex-shrink:0}
+
+/* ─── QR SECTION ─ */
+.qr-form-card{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.qr-form-card h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:18px}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.fgrp label{font-size:12px;font-weight:700;color:var(--navy)}
+.fgrp input,.fgrp select,.fgrp textarea{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s}
+.fgrp input:focus,.fgrp select:focus,.fgrp textarea:focus{border-color:var(--teal);background:var(--white)}
+.form-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+.qr-display-card{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:16px;min-height:200px}
+.qr-display-card h3{font-size:14px;font-weight:700;color:var(--navy)}
+.qr-img-wrap{border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:3px solid var(--border);position:relative}
+.qr-img-wrap img{display:block;width:200px;height:200px;cursor:pointer}
+.qr-zoom-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:white;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;z-index:10}
+.qr-zoom-btn:hover{background:rgba(0,0,0,.8)}
+.qr-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:9999;justify-content:center;align-items:center}
+.qr-modal.active{display:flex}
+.qr-modal-content{background:white;border-radius:16px;padding:20px;position:relative;max-width:90vw;max-height:90vh}
+.qr-modal-close{position:absolute;top:12px;right:12px;background:none;border:none;font-size:24px;cursor:pointer;color:#666}
+.qr-modal-close:hover{color:black}
+.qr-modal img{width:100%;max-width:500px;height:auto}
+.qr-token-display{background:var(--bg);border:2px dashed var(--teal);border-radius:12px;padding:12px 20px;text-align:center}
+.qr-token-display .label{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.qr-token-display .token{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--navy);letter-spacing:4px}
+.countdown-badge{background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.2);color:var(--green);padding:8px 20px;border-radius:20px;display:flex;align-items:center;gap:10px}
+.countdown-badge .cd-num{font-family:var(--mono);font-size:22px;font-weight:500}
+.countdown-badge.expired{background:rgba(255,71,87,.1);border-color:rgba(255,71,87,.2);color:var(--red)}
+.qr-placeholder{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;color:var(--muted);text-align:center}
+.qr-placeholder .ph-icon{font-size:48px;opacity:.4}
+.qr-placeholder p{font-size:13px}
+
+/* ─── TOKEN INPUT ─ */
+.token-input-card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:var(--shadow);max-width:480px;margin:0 auto}
+.token-input-card h3{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.token-input-card p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.token-input{width:100%;text-align:center;font-family:var(--mono);font-size:32px;letter-spacing:6px;font-weight:500;text-transform:uppercase;border:2.5px solid var(--border);border-radius:var(--r-sm);padding:16px;color:var(--navy);background:var(--bg);outline:none;transition:border-color .2s}
+.token-input:focus{border-color:var(--teal);background:var(--white)}
+.session-info-box{background:var(--bg);border-radius:var(--r-sm);padding:14px;margin:16px 0;border:1px solid var(--border)}
+.si-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.si-row:last-child{border-bottom:none}
+.si-key{color:var(--muted);font-weight:500}
+.si-val{font-weight:600;color:var(--text);text-align:right}
+.geo-badge{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r-sm);font-size:12px;font-weight:600;margin-bottom:16px}
+.geo-badge.ok{background:rgba(0,200,150,.1);color:var(--green);border:1px solid rgba(0,200,150,.2)}
+.geo-badge.warn{background:rgba(255,140,66,.1);color:var(--orange);border:1px solid rgba(255,140,66,.2)}
+.geo-dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.result-box{border-radius:var(--r-sm);padding:14px;text-align:center;font-size:14px;font-weight:600;margin-top:16px}
+.result-box.success{background:rgba(0,200,150,.1);color:var(--green);border:1px solid rgba(0,200,150,.2)}
+.result-box.error{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.2)}
+
+/* ─── NOTIFICATIONS ─ */
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif-item{background:var(--card);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 2px 8px rgba(13,43,85,.06);border-left:3px solid transparent;position:relative}
+.notif-item.unread{border-left-color:var(--teal)}
+.n-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.n-icon.success{background:rgba(0,200,150,.1)}
+.n-icon.warning{background:rgba(255,140,66,.1)}
+.n-icon.danger{background:rgba(255,71,87,.1)}
+.n-icon.info{background:rgba(2,136,209,.1)}
+.n-body{flex:1}
+.n-title{font-size:13px;font-weight:700;color:var(--navy)}
+.n-text{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.n-time{font-size:10px;color:var(--muted);margin-top:5px;font-weight:500}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px}
+
+/* ─── PROFILE ─ */
+.profile-card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:var(--shadow);max-width:500px}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--navy);margin-bottom:16px}
+.profile-name{font-size:20px;font-weight:800;color:var(--navy)}
+.profile-role{font-size:13px;color:var(--muted);margin-top:4px}
+.profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.pinfo{background:var(--bg);border-radius:var(--r-sm);padding:12px}
+.pinfo .pi-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.pinfo .pi-val{font-size:14px;font-weight:600;color:var(--navy);margin-top:4px}
+
+/* ─── CHART BARS ─ */
+.chart-card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.chart-card h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:18px}
+.bars-wrap{display:flex;align-items:flex-end;gap:12px;height:140px;padding:0 4px}
+.bar-group{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.bar-val-top{font-size:11px;font-weight:700;color:var(--navy)}
+.bar-block{border-radius:8px 8px 0 0;width:100%;min-width:28px;transition:height .5s ease}
+.bar-label{font-size:10px;color:var(--muted);font-weight:600;text-align:center}
+
+/* ─── EMPTY STATE ─ */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state .es-icon{font-size:48px;margin-bottom:14px;opacity:.5}
+.empty-state p{font-size:14px}
+
+/* ─── TOAST ─ */
+#toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:slideIn .3s ease;max-width:320px}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.warning{background:var(--orange)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ─── SEARCH INPUT ─ */
+.search-input{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:8px 14px;font-size:13px;background:var(--white);outline:none;transition:border-color .2s;width:220px}
+.search-input:focus{border-color:var(--teal)}
+
+/* ─── RESPONSIVE ─ */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .bottom-nav{display:block}
+  .topbar{padding:12px 16px}
+  .page-body{padding:16px;padding-bottom:80px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-grid-2{grid-template-columns:1fr}
+  .profile-info-grid{grid-template-columns:1fr}
+  .stat-val{font-size:22px}
+  .table-card{overflow-x:auto}
+  table{min-width:520px}
+  .btn{padding:11px 14px;font-size:13px;min-height:44px}
+  .btn-sm{min-height:36px}
+  .form-actions{flex-direction:column}
+  .form-actions .btn{width:100%;justify-content:center}
+  .qr-form-card .form-grid-2 > div[style*="grid-column"]{grid-column:1/-1}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-card{padding:14px}
+  .att-banner .big-pct{font-size:36px}
+  table{font-size:12px}
+  thead th,tbody td{padding:8px 8px}
+  .token-input{font-size:22px;letter-spacing:4px;padding:14px}
+  .qr-display-card{padding:16px}
+  .profile-card{padding:20px}
+}
+/* Live Monitor styles */
+.monitor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.monitor-stat{background:var(--card);border-radius:var(--r-sm);padding:16px;text-align:center;box-shadow:var(--shadow)}
+.monitor-stat .ms-num{font-size:32px;font-weight:800;line-height:1}
+.monitor-stat .ms-label{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600}
+.student-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-radius:var(--r-sm);margin-bottom:8px;box-shadow:0 2px 8px rgba(13,43,85,.06);border-left:4px solid transparent;transition:border-color .3s}
+.student-row.hadir{border-left-color:var(--green)}
+.student-row.izin{border-left-color:var(--blue)}
+.student-row.sakit{border-left-color:var(--orange)}
+.student-row.belum{border-left-color:var(--border)}
+.sr-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:13px;flex-shrink:0;background:linear-gradient(135deg,var(--teal2),var(--mint))}
+.sr-body{flex:1;min-width:0}
+.sr-name{font-size:13px;font-weight:700;color:var(--navy)}
+.sr-nim{font-size:11px;color:var(--muted);margin-top:1px}
+.sr-badge{display:flex;align-items:center;gap:6px}
+.live-pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;margin-right:4px}
+.status-izin-btn{background:rgba(2,136,209,.1);border:2px solid var(--blue);color:var(--blue);border-radius:var(--r-sm);padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;flex:1;transition:all .2s}
+.status-izin-btn.active,.status-izin-btn:hover{background:var(--blue);color:#fff}
+.status-sakit-btn{background:rgba(255,140,66,.1);border:2px solid var(--orange);color:var(--orange);border-radius:var(--r-sm);padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;flex:1;transition:all .2s}
+.status-sakit-btn.active,.status-sakit-btn:hover{background:var(--orange);color:#fff}
+.status-hadir-btn{background:rgba(0,200,150,.1);border:2px solid var(--green);color:var(--green);border-radius:var(--r-sm);padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;flex:1;transition:all .2s}
+.status-hadir-btn.active,.status-hadir-btn:hover{background:var(--green);color:#fff}
+.reason-box{width:100%;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;resize:vertical;min-height:80px;margin-top:10px;transition:border-color .2s}
+.reason-box:focus{border-color:var(--teal);background:var(--white)}
+@media(max-width:900px){.monitor-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ─── SIDEBAR OVERLAY ─ */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;backdrop-filter:blur(2px)}
+#sidebar-overlay.show{display:block}
+
+/* ─── SESSION HISTORY CARD ─ */
+.session-hist-card{background:var(--card);border-radius:var(--r-sm);padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(13,43,85,.06);margin-bottom:8px}
+.sh-num{width:32px;height:32px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--navy);flex-shrink:0}
+.sh-body{flex:1}
+.sh-title{font-size:13px;font-weight:700;color:var(--navy)}
+.sh-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sh-right{text-align:right}
+.sh-pct{font-size:14px;font-weight:800}
+.sh-count{font-size:10px;color:var(--muted)}
+
+/* ─── MOBILE TOP GREETING ─ */
+.mob-topbar-card{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);border-radius:var(--r);padding:20px;margin-bottom:20px;color:#fff}
+.mob-greeting{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:4px}
+.mob-name{font-size:20px;font-weight:800}
+.mob-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px}
+.mob-top-row{display:flex;justify-content:space-between;align-items:flex-start}
+.mob-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy);font-size:16px;border:2px solid rgba(255,255,255,.3)}
+
+/* ─── HAMBURGER ─ */
+.hamburger-btn{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--navy);padding:4px}
+@media(max-width:900px){.hamburger-btn{display:flex}}
+.qr-reader{width:100%;min-height:280px;border-radius:16px;overflow:hidden;background:#000;margin-top:14px;display:none}
+.camera-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.camera-status{margin-top:10px;font-size:13px;color:var(--muted)}
+</style>
+<script src="/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading-screen">
+  <div class="logo-big">Σ</div>
+  <p>Memuat SIGMA...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Login Page -->
+<div id="login-page" style="display:none">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">Σ</div>
+      <div>
+        <h1>SIGMA</h1>
+        <p>Universitas Mahkota Tricom Unggul</p>
+      </div>
+    </div>
+    <h2>Selamat Datang 👋</h2>
+    <p class="subtitle">Masuk ke Sistem Absensi Mahasiswa Terintegrasi</p>
+    <div id="login-error" class="error-msg"></div>
+    <div class="form-group">
+      <label>Alamat Email</label>
+      <input type="email" id="login-email" placeholder="nama@mtu.ac.id" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" id="login-btn">Masuk ke SIGMA</button>
+    <div class="demo-accounts">
+      <h4>🎓 Akun Demo – Klik untuk isi otomatis</h4>
+      <div class="demo-row" onclick="fillDemo('admin@mtu.ac.id','admin123')">
+        <span class="demo-badge badge-admin">Admin</span>
+        <div class="demo-info"><strong>admin@mtu.ac.id</strong> · admin123</div>
+      </div>
+      <div class="demo-row" onclick="fillDemo('hamjah@mtu.ac.id','dosen123')">
+        <span class="demo-badge badge-dosen">Dosen TI</span>
+        <div class="demo-info"><strong>hamjah@mtu.ac.id</strong> · dosen123</div>
+      </div>
+      <div class="demo-row" onclick="fillDemo('dini.si@mtu.ac.id','dosen123')">
+        <span class="demo-badge badge-dosen">Dosen SI</span>
+        <div class="demo-info"><strong>dini.si@mtu.ac.id</strong> · dosen123</div>
+      </div>
+      <div class="demo-row" onclick="fillDemo('clinton@mtu.ac.id','mhs123')">
+        <span class="demo-badge badge-mhs">Mhs TI</span>
+        <div class="demo-info"><strong>clinton@mtu.ac.id</strong> · mhs123</div>
+      </div>
+      <div class="demo-row" onclick="fillDemo('indah.si@mtu.ac.id','mhs123')">
+        <span class="demo-badge badge-mhs">Mhs SI</span>
+        <div class="demo-info"><strong>indah.si@mtu.ac.id</strong> · mhs123</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div id="app-shell">
+  <div id="sidebar-overlay"></div>
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-box">Σ</div>
+        <div>
+          <div class="sidebar-brand-name">SIGMA</div>
+          <div class="sidebar-brand-sub">Universitas Mahkota<br>Tricom Unggul</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="hamburger-btn" id="hamburger-btn">☰</button>
+          <div>
+            <h2 id="topbar-title">Dashboard</h2>
+            <div class="breadcrumb" id="topbar-breadcrumb">SIGMA / Dashboard</div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" id="notif-btn" onclick="navigate('notifications')">
+          🔔<div class="notif-dot" id="notif-dot" style="display:none"></div>
+        </button>
+        <div class="topbar-avatar" id="topbar-avatar" onclick="navigate('profile')"></div>
+      </div>
+    </div>
+    <div class="page-body" id="page-body"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+</div>
+
+<script>
+'use strict';
+// ─── STATE ─────────────────────────────────────────────────
+const state = {
+  token: localStorage.getItem('sigma_token') || null,
+  user:  JSON.parse(localStorage.getItem('sigma_user') || 'null'),
+  currentView: 'dashboard',
+  countdown: null,
+  currentSession: null,
+  geoLat: null,
+  geoLng: null,
+  geoOk: false,
+};
+const CAMPUS_LAT = 3.5968202657784603;
+const CAMPUS_LNG = 98.67898526687166;
+const CAMPUS_RADIUS = 250; // meter
+let qrScanner = null;
+
+function getDistance(lat1, lon1, lat2, lon2) {
+  const toRad = deg => deg * Math.PI / 180;
+  const R = 6371000;
+  const φ1 = toRad(lat1);
+  const φ2 = toRad(lat2);
+  const Δφ = toRad(lat2 - lat1);
+  const Δλ = toRad(lon2 - lon1);
+  const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function startCameraScan() {
+  const reader = document.getElementById('qr-reader');
+  const btn = document.getElementById('start-camera-btn');
+  const statusEl = document.getElementById('camera-status');
+  if (!reader) return;
+  if (qrScanner) {
+    toast('Kamera sudah aktif', 'info');
+    return;
+  }
+  if (!window.Html5Qrcode) {
+    if (statusEl) statusEl.textContent = 'Library QR gagal dimuat. Pastikan internet aktif atau muat ulang halaman.';
+    toast('Library QR tidak tersedia', 'error');
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (statusEl) statusEl.textContent = 'Browser tidak mendukung kamera ponsel. Gunakan Chrome/Firefox/Safari langsung.';
+    toast('Browser tidak mendukung kamera ponsel', 'error');
+    return;
+  }
+  if (!window.isSecureContext && location.protocol !== 'http:' && location.protocol !== 'https:') {
+    if (statusEl) statusEl.textContent = 'Browser tidak berjalan di secure context. Gunakan browser langsung di ponsel.';
+  }
+  try {
+    reader.style.display = 'block';
+    qrScanner = new Html5Qrcode('qr-reader');
+    if (statusEl) statusEl.textContent = 'Membuka kamera... arahkan ke QR dosen.';
+    await qrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      decodedText => {
+        handleQrDecoded(decodedText);
+      },
+      errorMessage => {
+        if (statusEl) statusEl.textContent = 'Mencari QR... pastikan QR di dalam frame kamera.';
+      }
+    );
+    if (btn) btn.textContent = '⏸️ Kamera Aktif';
+    if (statusEl) statusEl.textContent = 'Kamera aktif. Arahkan ke QR dan tunggu sampai terdeteksi.';
+  } catch (err) {
+    if (reader) reader.style.display = 'none';
+    qrScanner = null;
+    if (btn) btn.textContent = '📸 Scan QR Kamera';
+    if (statusEl) statusEl.textContent = 'Gagal mengakses kamera. Pastikan izin sudah diberikan dan gunakan browser Chrome/Firefox/Safari.';
+    toast('Gagal mengakses kamera: ' + (err.message || err), 'error');
+  }
+}
+
+function stopCameraScan() {
+  const reader = document.getElementById('qr-reader');
+  const btn = document.getElementById('start-camera-btn');
+  const statusEl = document.getElementById('camera-status');
+  if (qrScanner) {
+    qrScanner.stop().then(() => qrScanner.clear()).catch(() => {}).finally(() => {
+      qrScanner = null;
+    });
+  }
+  if (reader) reader.style.display = 'none';
+  if (btn) btn.textContent = '📸 Scan QR Kamera';
+  if (statusEl) statusEl.textContent = 'Kamera berhenti. Tekan ulang untuk scan kembali.';
+}
+
+function handleQrDecoded(decodedText) {
+  if (!decodedText) return;
+  const code = decodedText.trim().toUpperCase();
+  document.getElementById('token-input').value = code;
+  stopCameraScan();
+  toast('Token QR terdeteksi: ' + code, 'success');
+  lookupToken();
+}
+
+// ─── API ──────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (state.token) opts.headers['Authorization'] = 'Bearer ' + state.token;
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch('/api' + path, opts);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Terjadi kesalahan');
+    return data;
+  } catch(e) {
+    throw e;
+  }
+}
+const GET  = path => api('GET', path);
+const POST = (path, body) => api('POST', path, body);
+const PATCH= (path, body) => api('PATCH', path, body);
+
+// ─── TOAST ────────────────────────────────────────────────
+function toast(msg, type='info', dur=3500) {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = {info:'ℹ️',success:'✅',error:'❌',warning:'⚠️'};
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(100%)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); }, dur);
+}
+
+// ─── FILL DEMO LOGIN ──────────────────────────────────────
+function fillDemo(email, pw) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-password').value = pw;
+}
+
+// ─── UTILS ────────────────────────────────────────────────
+function pctStatus(pct) {
+  if (pct >= 75) return 'aman';
+  if (pct >= 60) return 'waspada';
+  return 'kritis';
+}
+function pctBadge(pct) {
+  const s = pctStatus(pct);
+  const cls = s==='aman'?'badge-green':s==='waspada'?'badge-orange':'badge-red';
+  const icon = s==='aman'?'✓':s==='waspada'?'⚠':'✕';
+  return `<span class="badge ${cls}">${icon} ${pct}%</span>`;
+}
+function statusBadge(status) {
+  const map = {
+    'Aktif':'badge-blue','Selesai':'badge-green','Belum mulai':'badge-gray',
+    'dosen':'badge-blue','mahasiswa':'badge-green','admin':'badge-red',
+    'hadir':'badge-green','Teknologi Informasi':'badge-blue','Sistem Informasi':'badge-teal',
+  };
+  return `<span class="badge ${map[status]||'badge-navy'}">${status}</span>`;
+}
+function fmtDate(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fmtTime(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function fmtDateTime(iso) { return fmtDate(iso) + ' ' + fmtTime(iso); }
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso))/1000;
+  if (diff < 60) return 'Baru saja';
+  if (diff < 3600) return Math.floor(diff/60)+'m yang lalu';
+  if (diff < 86400) return Math.floor(diff/3600)+'j yang lalu';
+  return Math.floor(diff/86400)+' hari lalu';
+}
+function gradeColor(pct) {
+  if (pct >= 75) return 'var(--green)';
+  if (pct >= 60) return 'var(--orange)';
+  return 'var(--red)';
+}
+function secsToMMSS(secs) {
+  const m = Math.floor(secs/60), s = secs%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function courseIcon(code='') {
+  const map = {'IF-401':'💡','IF-302':'🗄️','IF-303':'📡','IF-404':'🌐','IF-205':'🤖','SI-301':'🏢','SI-402':'📐','MJ-301':'📋','MJ-201':'👥','BD-201':'📱','AK-301':'💰','AG-201':'🌱'};
+  return map[code] || '📚';
+}
+
+// ─── NAV CONFIG ───────────────────────────────────────────
+const NAV = {
+  mahasiswa: [
+    { section:'Utama', items:[
+      { id:'dashboard',  icon:'🏠', label:'Beranda' },
+      { id:'scan',       icon:'📷', label:'Scan / Input QR' },
+      { id:'report',     icon:'📊', label:'Laporan Kehadiran' },
+      { id:'notifications', icon:'🔔', label:'Notifikasi' },
+      { id:'profile',    icon:'👤', label:'Profil Saya' },
+    ]},
+  ],
+  dosen: [
+    { section:'Utama', items:[
+      { id:'dashboard',  icon:'📊', label:'Dashboard' },
+      { id:'create-session', icon:'📷', label:'Buat Sesi QR' },
+      { id:'sessions',   icon:'📋', label:'Riwayat Sesi' },
+      { id:'live-monitor', icon:'📡', label:'Live Monitor' },
+    ]},
+    { section:'Laporan', items:[
+      { id:'course-report', icon:'📈', label:'Rekap Kehadiran' },
+      { id:'profile',    icon:'👤', label:'Profil' },
+    ]},
+  ],
+  admin: [
+    { section:'Utama', items:[
+      { id:'dashboard',  icon:'📊', label:'Dashboard' },
+      { id:'users',      icon:'👥', label:'Manajemen User' },
+      { id:'courses',    icon:'🏫', label:'Mata Kuliah' },
+      { id:'rooms',      icon:'🚪', label:'Ruangan Kelas' },
+    ]},
+    { section:'Laporan', items:[
+      { id:'admin-report', icon:'📈', label:'Laporan Kehadiran' },
+      { id:'profile',    icon:'👤', label:'Profil' },
+    ]},
+  ],
+};
+
+const BOTTOM_NAV = {
+  mahasiswa: [
+    {id:'dashboard',icon:'🏠',label:'Beranda'},
+    {id:'scan',icon:'📷',label:'Scan QR'},
+    {id:'report',icon:'📊',label:'Laporan'},
+    {id:'notifications',icon:'🔔',label:'Notifikasi'},
+    {id:'profile',icon:'👤',label:'Profil'},
+  ],
+  dosen:[
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {id:'create-session',icon:'📷',label:'Buat Sesi'},
+    {id:'live-monitor',icon:'📡',label:'Monitor'},
+    {id:'course-report',icon:'📈',label:'Rekap'},
+    {id:'profile',icon:'👤',label:'Profil'},
+  ],
+  admin:[
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {id:'users',icon:'👥',label:'User'},
+    {id:'courses',icon:'🏫',label:'MK'},
+    {id:'admin-report',icon:'📈',label:'Laporan'},
+    {id:'profile',icon:'👤',label:'Profil'},
+  ],
+};
+
+// ─── RENDER NAVIGATION ─────────────────────────────────────
+function renderNav() {
+  const role = state.user.role;
+  const nav  = NAV[role] || [];
+
+  document.getElementById('sidebar-nav').innerHTML = nav.map(sec => `
+    <div class="sidebar-section-label">${sec.section}</div>
+    ${sec.items.map(it => `
+      <div class="nav-item ${state.currentView===it.id?'active':''}" onclick="navigate('${it.id}')">
+        <span class="ni-icon">${it.icon}</span>
+        <span class="ni-label">${it.label}</span>
+      </div>
+    `).join('')}
+  `).join('');
+
+  const bnn = BOTTOM_NAV[role] || [];
+  document.getElementById('bottom-nav').innerHTML = `
+    <div class="bottom-nav-inner">
+      ${bnn.map(it => `
+        <button class="bn-item ${state.currentView===it.id?'active':''}" onclick="navigate('${it.id}')">
+          <span class="bn-icon">${it.icon}</span>
+          <span class="bn-label">${it.label}</span>
+        </button>
+      `).join('')}
+    </div>`;
+
+  const u = state.user;
+  document.getElementById('sidebar-user').innerHTML = `
+    <div class="sidebar-user-avatar">${u.avatar||u.name[0]}</div>
+    <div>
+      <div class="sidebar-user-name">${u.name.split(' ').slice(0,2).join(' ')}</div>
+      <div class="sidebar-user-role">${u.role==='dosen'?'Dosen':u.role==='admin'?'Admin':'Mahasiswa'} · ${u.prodi||u.fakultas||'-'}</div>
+    </div>
+    <button class="sidebar-logout" onclick="logout()" title="Logout">⏻</button>
+  `;
+
+  document.getElementById('topbar-avatar').textContent = u.avatar || u.name[0];
+}
+
+// ─── NAVIGATE ─────────────────────────────────────────────
+async function navigate(view, params={}) {
+  state.currentView = view;
+  clearCountdown();
+  renderNav();
+  closeSidebar();
+
+  const titles = {
+    dashboard:'Dashboard', scan:'Scan / Input QR', report:'Laporan Kehadiran',
+    notifications:'Notifikasi', profile:'Profil Saya',
+    'create-session':'Buat Sesi QR Absensi', sessions:'Riwayat Sesi',
+    'live-monitor':'📡 Live Monitor Absensi',
+    'course-report':'Rekap Kehadiran', users:'Manajemen User',
+    courses:'Mata Kuliah', rooms:'Ruangan Kelas', 'admin-report':'Laporan Agregat',
+  };
+  document.getElementById('topbar-title').textContent = titles[view] || view;
+  document.getElementById('topbar-breadcrumb').textContent = `SIGMA / ${titles[view]||view}`;
+
+  const body = document.getElementById('page-body');
+  body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;padding:60px;"><div class="spinner" style="border-color:rgba(13,43,85,.2);border-top-color:var(--teal)"></div></div>';
+
+  try {
+    const VIEWS = {
+      dashboard: renderDashboard,
+      scan: renderScan,
+      report: renderReport,
+      notifications: renderNotifications,
+      profile: renderProfile,
+      'create-session': renderCreateSession,
+      sessions: renderSessions,
+      'live-monitor': renderLiveMonitor,
+      'course-report': renderCourseReport,
+      users: renderUsers,
+      courses: renderCourses,
+      rooms: renderRooms,
+      'admin-report': renderAdminReport,
+    };
+    const fn = VIEWS[view];
+    if (fn) await fn(body, params);
+    else body.innerHTML = '<div class="empty-state"><div class="es-icon">🚧</div><p>Halaman belum tersedia</p></div>';
+  } catch(e) {
+    body.innerHTML = `<div class="empty-state"><div class="es-icon">❌</div><p>${e.message}</p></div>`;
+  }
+  await loadNotifCount();
+}
+
+async function loadNotifCount() {
+  try {
+    const notifs = await GET('/notifications');
+    const unread = notifs.filter(n=>!n.read_flag).length;
+    const dot = document.getElementById('notif-dot');
+    if (dot) dot.style.display = unread>0?'block':'none';
+  } catch{}
+}
+
+// ─── VIEWS ────────────────────────────────────────────────
+
+// === DASHBOARD ===
+async function renderDashboard(el) {
+  const data = await GET('/dashboard');
+  const role = state.user.role;
+
+  if (role === 'mahasiswa') {
+    const { avgPct, totalHadir, totalSessions, courses, activeSessions } = data;
+    const statuses = { aman:0, waspada:0, kritis:0 };
+    courses.forEach(c => { const pct=c.total_sessions>0?Math.round(c.hadir_count/c.total_sessions*100):0; statuses[pctStatus(pct)]++; });
+
+    el.innerHTML = `
+      <div class="mob-topbar-card">
+        <div class="mob-top-row">
+          <div>
+            <div class="mob-greeting">Selamat datang 👋</div>
+            <div class="mob-name">${state.user.name.split(' ')[0]}</div>
+            <div class="mob-sub">${state.user.nim||''} · ${state.user.prodi||''}</div>
+          </div>
+          <div class="mob-avatar">${state.user.avatar||state.user.name[0]}</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val" style="color:${gradeColor(avgPct)}">${avgPct}%</div><div class="stat-label">Rata-rata Kehadiran</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">${totalHadir}</div><div class="stat-label">Total Hadir</div></div>
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val" style="color:var(--blue)">${courses.length}</div><div class="stat-label">Mata Kuliah</div></div>
+        <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-val" style="color:var(--orange)">${statuses.waspada+statuses.kritis}</div><div class="stat-label">Perlu Perhatian</div></div>
+      </div>
+
+      ${avgPct < 75 ? `<div class="att-banner" style="background:linear-gradient(135deg,#b71c1c,#e53935)">
+        <div style="font-size:32px">🚨</div>
+        <div><h3>Kehadiran di Bawah Batas!</h3><p>Rata-rata kehadiranmu ${avgPct}%. Segera tingkatkan agar bisa mengikuti UAS.</p></div>
+      </div>` : `<div class="att-banner">
+        <div class="big-pct">${avgPct}%</div>
+        <div class="info"><h3>Rata-rata Kehadiran Semester Ini</h3><p>${totalHadir} dari ${totalSessions} pertemuan · ${statuses.aman} MK Aman · ${statuses.waspada} Waspada · ${statuses.kritis} Kritis</p></div>
+      </div>`}
+
+      ${activeSessions.length > 0 ? `
+        <div class="table-card" style="border-left:4px solid var(--teal)">
+          <div class="table-header"><h3>🔴 Sesi Aktif Sekarang!</h3><button class="btn btn-teal btn-sm" onclick="navigate('scan')">📷 Input Token</button></div>
+          ${activeSessions.map(s=>`
+            <div style="padding:10px;background:rgba(2,136,209,.06);border-radius:var(--r-sm);margin-bottom:8px">
+              <strong>${s.course_name}</strong> · Pertemuan ${s.pertemuan_ke} · Ruang ${s.room}
+              <span style="margin-left:8px;color:var(--orange);font-size:12px;font-weight:600">Berakhir: ${fmtTime(s.expires_at)}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>📅 Mata Kuliah & Kehadiran</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge badge-green">✓ Aman: ${statuses.aman}</span>
+            <span class="badge badge-orange">⚠ Waspada: ${statuses.waspada}</span>
+            <span class="badge badge-red">✕ Kritis: ${statuses.kritis}</span>
+          </div>
+        </div>
+        <div class="course-list">
+          ${courses.map(c => {
+            const pct = c.total_sessions>0?Math.round(c.hadir_count/c.total_sessions*100):0;
+            const st = pctStatus(pct);
+            const isCombined = c.prodi === 'Lintas Prodi' || c.name.includes('TI+SI');
+            return `
+              <div class="course-card ${st}">
+                <div class="c-icon" style="background:rgba(13,43,85,.07)">${courseIcon(c.code)}</div>
+                <div class="c-body">
+                  <div class="c-name">
+                    ${c.name}
+                    ${isCombined ? '<span class="badge" style="font-size:10px;background:var(--purple);color:white;margin-left:8px">👥 TI+SI</span>' : ''}
+                  </div>
+                  <div class="c-sub">${c.dosen_name} · ${c.hadir_count}/${c.total_sessions} pertemuan</div>
+                  <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%;background:${gradeColor(pct)}"></div></div>
+                </div>
+                <div class="c-pct" style="color:${gradeColor(pct)};background:${gradeColor(pct)}22">${pct}%</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+  } else if (role === 'dosen') {
+    const { courses, totalStudents, activeSessions, todaySessions, avgPct } = data;
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val">${courses.length}</div><div class="stat-label">Mata Kuliah Aktif</div></div>
+        <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-val">${totalStudents}</div><div class="stat-label">Total Mahasiswa</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">${avgPct||0}%</div><div class="stat-label">Rata-rata Kehadiran</div></div>
+        <div class="stat-card"><div class="stat-icon">⏰</div><div class="stat-val" style="color:${activeSessions>0?'var(--orange)':'var(--muted)'}">${activeSessions}</div><div class="stat-label">Sesi Aktif</div></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>📋 Sesi Hari Ini</h3>
+          <button class="btn btn-teal btn-sm" onclick="navigate('create-session')">+ Buat Sesi QR Baru</button>
+        </div>
+        ${todaySessions.length===0 ? '<div class="empty-state"><div class="es-icon">📋</div><p>Belum ada sesi hari ini. Buat sesi QR baru!</p></div>' :
+        `<table>
+          <thead><tr><th>Mata Kuliah</th><th>Pertemuan</th><th>Ruangan</th><th>Hadir</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+          ${todaySessions.map(s=>{
+            const now = new Date(); const exp = new Date(s.expires_at);
+            const status = exp>now?'Aktif':'Selesai';
+            return `<tr>
+              <td><strong>${s.course_name}</strong><br><small class="td-mono">${s.course_code}</small></td>
+              <td>Ke-${s.pertemuan_ke}</td>
+              <td>${s.room}</td>
+              <td>${s.hadir_count}/${s.total_students}</td>
+              <td>${statusBadge(status)}</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="navigate('course-report',{courseId:'${s.course_id}'})">Detail →</button></td>
+            </tr>`;}).join('')}
+          </tbody>
+        </table>`}
+      </div>
+
+      <div class="table-card">
+        <div class="table-header"><h3>📚 Mata Kuliah Saya</h3></div>
+        <table>
+          <thead><tr><th>Kode</th><th>Nama MK</th><th>Prodi</th><th>Mahasiswa</th><th>Sesi Done</th><th>Aksi</th></tr></thead>
+          <tbody>
+          ${courses.map(c=>{
+            const isCombined = c.prodi === 'Lintas Prodi' || c.name.includes('TI+SI');
+            return `<tr>
+            <td class="td-mono">${c.code}</td>
+            <td><strong>${c.name}</strong>${isCombined ? ' <span style="color:var(--purple);font-weight:bold">👥</span>' : ''}</td>
+            <td><span class="badge badge-blue">${c.prodi}</span></td>
+            <td>${c.total_students}</td>
+            <td>${c.sessions_done}/${c.total_pertemuan}</td>
+            <td><button class="btn btn-ghost btn-sm" onclick="navigate('course-report',{courseId:'${c.id}'})">Rekap →</button></td>
+          </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+  } else {
+    // Admin
+    const { totalMhs, totalDosen, totalMK, totalSess, prodiStats, studentReport } = data;
+    const prodiChartData = await GET('/stats/prodi');
+
+    const maxPct = Math.max(...prodiChartData.map(p=>p.pct), 1);
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-val">${totalMhs}</div><div class="stat-label">Total Mahasiswa</div></div>
+        <div class="stat-card"><div class="stat-icon">👨‍🏫</div><div class="stat-val">${totalDosen}</div><div class="stat-label">Total Dosen</div></div>
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val">${totalMK}</div><div class="stat-label">Mata Kuliah</div></div>
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val">${totalSess}</div><div class="stat-label">Total Sesi Absensi</div></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>📊 Rata-rata Kehadiran per Program Studi</h3>
+        <div class="bars-wrap">
+          ${prodiChartData.map(p=>{
+            const h = Math.max(10, Math.round(p.pct/maxPct*120));
+            const color = p.pct>=75?'linear-gradient(to top,var(--green),#00E5A0)':p.pct>=60?'linear-gradient(to top,var(--orange),#FFB347)':'linear-gradient(to top,var(--red),#FF6B7A)';
+            return `<div class="bar-group">
+              <div class="bar-val-top">${p.pct}%</div>
+              <div class="bar-block" style="height:${h}px;background:${color}"></div>
+              <div class="bar-label">${p.prodi.replace('Teknik ','Tek. ').replace('Sistem ','Sis. ').replace('Bisnis Digital','Bis. Digital').replace('Agribisnis','Agribis.')}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header"><h3>👥 Rekap Kehadiran Mahasiswa</h3><button class="btn btn-ghost btn-sm" onclick="navigate('admin-report')">Lihat Semua</button></div>
+        <table>
+          <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>MK</th><th>Rata-rata</th><th>Status</th></tr></thead>
+          <tbody>
+            ${studentReport.slice(0,8).map(s=>`<tr>
+              <td class="td-mono">${s.nim||'-'}</td>
+              <td><strong>${s.name}</strong></td>
+              <td><span class="badge badge-blue" style="font-size:10px">${(s.prodi||'').replace('Teknik ','').replace('Sistem ','')}</span></td>
+              <td>${s.mk_count}</td>
+              <td>${pctBadge(s.avg_pct)}</td>
+              <td><span class="badge ${s.avg_pct>=75?'badge-green':s.avg_pct>=60?'badge-orange':'badge-red'}">${s.avg_pct>=75?'✓ Aman':s.avg_pct>=60?'⚠ Waspada':'✕ Kritis'}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+// === SCAN / INPUT QR ===
+async function renderScan(el) {
+  state.currentSession = null;
+  state.scanStatus = 'hadir'; // default
+  el.innerHTML = `
+    <div style="max-width:520px;margin:0 auto">
+      <div class="token-input-card">
+        <h3>📷 Input Token Absensi</h3>
+        <p>Masukkan 6 karakter kode QR yang ditampilkan dosen, atau scan QR Code dengan kamera.</p>
+        <input class="token-input" id="token-input" maxlength="6" placeholder="ABC123" oninput="this.value=this.value.toUpperCase()">
+        <div class="camera-btns">
+          <button class="btn btn-teal" style="flex:1" id="start-camera-btn" onclick="startCameraScan()">📸 Scan QR Kamera</button>
+          <button class="btn btn-ghost" style="flex:1" onclick="stopCameraScan()">✋ Hentikan Kamera</button>
+        </div>
+        <div id="qr-reader"></div>
+        <div id="camera-status" class="camera-status">Gunakan kamera belakang untuk memindai QR dosen.</div>
+        <div id="token-result"></div>
+
+        <!-- Pilihan Status -->
+        <div id="status-picker" style="display:none;margin-top:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">📌 Status Kehadiran:</div>
+          <div style="display:flex;gap:8px">
+            <button class="status-hadir-btn active" id="btn-hadir" onclick="setScanStatus('hadir')">✅ Hadir</button>
+            <button class="status-izin-btn" id="btn-izin" onclick="setScanStatus('izin')">📋 Izin</button>
+            <button class="status-sakit-btn" id="btn-sakit" onclick="setScanStatus('sakit')">🤒 Sakit</button>
+          </div>
+          <div id="reason-wrap" style="display:none;margin-top:10px">
+            <label style="font-size:12px;font-weight:700;color:var(--navy)">Alasan (wajib):</label>
+            <textarea class="reason-box" id="att-reason" placeholder="Masukkan alasan izin / sakit..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button class="btn btn-ghost" style="flex:1" onclick="lookupToken()">🔍 Cek Token</button>
+          <button class="btn btn-teal" style="flex:1" id="submit-att-btn" onclick="submitAttendance()" disabled>✓ Catat Absensi</button>
+        </div>
+        <div id="att-result"></div>
+      </div>
+
+      <div style="margin-top:20px">
+        <div id="geo-info" class="geo-badge warn">
+          <div class="geo-dot"></div>
+          <span>Mendapatkan lokasi GPS...</span>
+        </div>
+        <div id="campus-status" class="camera-status">Memeriksa jarak dari kampus...</div>
+      </div>
+
+      <div class="table-card" style="margin-top:20px">
+        <div class="table-header"><h3>ℹ️ Cara Absensi</h3></div>
+        <div style="font-size:13px;line-height:1.8;color:var(--muted)">
+          <div>1️⃣ Minta token/kode QR kepada dosen (ditampilkan di layar kelas)</div>
+          <div>2️⃣ Masukkan 6 karakter kode di kolom atas atau scan kamera</div>
+          <div>3️⃣ Klik <strong>"Cek Token"</strong> untuk verifikasi sesi</div>
+          <div>4️⃣ Pilih status: <strong>Hadir</strong>, <strong>Izin</strong>, atau <strong>Sakit</strong></div>
+          <div>5️⃣ Klik <strong>"Catat Absensi"</strong> untuk konfirmasi</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  getGeoLocation();
+}
+
+function setScanStatus(s) {
+  state.scanStatus = s;
+  ['hadir','izin','sakit'].forEach(x => {
+    const btn = document.getElementById('btn-'+x);
+    if (btn) btn.classList.toggle('active', x===s);
+  });
+  const rw = document.getElementById('reason-wrap');
+  if (rw) rw.style.display = (s==='izin'||s==='sakit') ? 'block' : 'none';
+}
+
+function getGeoLocation() {
+  const geoEl = document.getElementById('geo-info');
+  if (!geoEl) return;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        state.geoLat = pos.coords.latitude;
+        state.geoLng = pos.coords.longitude;
+        state.geoOk  = true;
+        const dist = getDistance(state.geoLat, state.geoLng, CAMPUS_LAT, CAMPUS_LNG);
+        const inside = dist <= CAMPUS_RADIUS;
+        if (geoEl) {
+          geoEl.className = 'geo-badge ' + (inside ? 'ok' : 'warn');
+          geoEl.innerHTML = '<div class="geo-dot"></div><span>' + (inside ? '✓ Dalam area kampus' : '⚠ Di luar area kampus') + ' · ' + state.geoLat.toFixed(4) + ', ' + state.geoLng.toFixed(4) + '</span>';
+        }
+        const campusEl = document.getElementById('campus-status');
+        if (campusEl) {
+          campusEl.textContent = 'Jarak ke titik kampus: ' + Math.round(dist) + ' m ' + (inside ? '(OK)' : '(Perlu di dalam ' + CAMPUS_RADIUS + 'm)');
+          campusEl.style.color = inside ? 'var(--green)' : 'var(--orange)';
+        }
+      },
+      () => {
+        state.geoLat = CAMPUS_LAT; state.geoLng = CAMPUS_LNG; state.geoOk = false;
+        if (geoEl) {
+          geoEl.className = 'geo-badge warn';
+          geoEl.innerHTML = '<div class="geo-dot"></div><span>⚠ GPS tidak tersedia / izin ditolak · Gunakan lokasi kampus</span>';
+        }
+        const campusEl = document.getElementById('campus-status');
+        if (campusEl) {
+          campusEl.textContent = 'GPS tidak aktif. Pastikan izin lokasi aktif dan berada di area kampus.';
+          campusEl.style.color = 'var(--orange)';
+        }
+      },
+      { timeout: 5000, maximumAge: 60000 }
+    );
+  } else {
+    state.geoLat = CAMPUS_LAT; state.geoLng = CAMPUS_LNG; state.geoOk = false;
+    if (geoEl) {
+      geoEl.className = 'geo-badge warn';
+      geoEl.innerHTML = '<div class="geo-dot"></div><span>⚠ Browser tidak mendukung GPS · Gunakan lokasi kampus</span>';
+    }
+    const campusEl = document.getElementById('campus-status');
+    if (campusEl) {
+      campusEl.textContent = 'Browser tidak mendukung geolokasi. Pastikan Anda berada di area kampus.';
+      campusEl.style.color = 'var(--orange)';
+    }
+  }
+}
+
+async function lookupToken() {
+  const tok = document.getElementById('token-input')?.value?.trim();
+  if (!tok || tok.length < 4) { toast('Masukkan kode token (minimal 4 karakter)','warning'); return; }
+
+  const resultEl = document.getElementById('token-result');
+  resultEl.innerHTML = '<div style="text-align:center;padding:12px;color:var(--muted)">🔍 Mencari sesi...</div>';
+
+  try {
+    const sess = await GET('/sessions/' + tok + '/info');
+    state.currentSession = sess;
+    const secsLeft = Math.max(0, Math.floor((new Date(sess.expires_at)-new Date())/1000));
+    resultEl.innerHTML = `
+      <div class="session-info-box" style="border-color:var(--green);background:rgba(0,200,150,.05)">
+        <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">✓ Sesi Valid – Segera konfirmasi!</div>
+        <div class="si-row"><span class="si-key">Mata Kuliah</span><span class="si-val">${sess.course_name}</span></div>
+        <div class="si-row"><span class="si-key">Dosen</span><span class="si-val">${sess.dosen_name}</span></div>
+        <div class="si-row"><span class="si-key">Ruangan</span><span class="si-val">${sess.room}</span></div>
+        <div class="si-row"><span class="si-key">Pertemuan</span><span class="si-val">Ke-${sess.pertemuan_ke}</span></div>
+        <div class="si-row"><span class="si-key">Sisa Waktu</span><span class="si-val" style="color:var(--orange);font-weight:700" id="scan-countdown">${secsToMMSS(secsLeft)}</span></div>
+      </div>`;
+    document.getElementById('submit-att-btn').disabled = false;
+
+    // Live countdown
+    let secs = secsLeft;
+    const iid = setInterval(()=>{
+      secs--;
+      const cdEl = document.getElementById('scan-countdown');
+      if (!cdEl) { clearInterval(iid); return; }
+      if (secs <= 0) {
+        cdEl.textContent = 'KEDALUWARSA';
+        cdEl.style.color = 'var(--red)';
+        document.getElementById('submit-att-btn').disabled = true;
+        clearInterval(iid);
+      } else {
+        cdEl.textContent = secsToMMSS(secs);
+        if (secs < 60) cdEl.style.color = 'var(--red)';
+      }
+    }, 1000);
+
+  } catch(e) {
+    resultEl.innerHTML = `<div class="result-box error">❌ ${e.message}</div>`;
+    document.getElementById('submit-att-btn').disabled = true;
+    state.currentSession = null;
+  }
+  // Show status picker after successful token lookup
+  const picker = document.getElementById('status-picker');
+  if (picker && state.currentSession) picker.style.display = 'block';
+}
+
+async function submitAttendance() {
+  if (!state.currentSession) { toast('Cek token dulu!','warning'); return; }
+  const tok    = document.getElementById('token-input')?.value?.trim();
+  const status = state.scanStatus || 'hadir';
+  const reason = document.getElementById('att-reason')?.value?.trim() || '';
+  const btn    = document.getElementById('submit-att-btn');
+
+  if ((status === 'izin' || status === 'sakit') && !reason) {
+    toast('Alasan ' + status + ' wajib diisi!', 'warning');
+    document.getElementById('att-reason')?.focus();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Mencatat...';
+
+  try {
+    const res = await POST('/attendance', {
+      token:  tok,
+      lat:    state.geoLat,
+      lng:    state.geoLng,
+      status: status,
+      reason: reason || undefined,
+    });
+    const icons = { hadir:'✅', izin:'📋', sakit:'🤒' };
+    document.getElementById('att-result').innerHTML = `
+      <div class="result-box success">
+        ${icons[status]||'✅'} ${res.message}<br>
+        <small>Status: <strong>${status.charAt(0).toUpperCase()+status.slice(1)}</strong>${reason?' · Alasan: '+reason:''}</small><br>
+        ${status==='hadir'?`<small>Jarak dari ruang kuliah: ±${res.distance}m</small>`:''}
+      </div>`;
+    toast('Absensi berhasil dicatat!', 'success');
+    state.currentSession = null;
+    btn.textContent = '✓ Absensi Tercatat';
+    document.getElementById('status-picker').style.display = 'none';
+  } catch(e) {
+    document.getElementById('att-result').innerHTML = `<div class="result-box error">❌ ${e.message}</div>`;
+    btn.disabled = false;
+    btn.textContent = '✓ Catat Absensi';
+    toast(e.message, 'error');
+  }
+}
+
+// === LAPORAN (MAHASISWA) ===
+async function renderReport(el) {
+  const courses = await GET('/report/my');
+  const statuses = { aman:0, waspada:0, kritis:0 };
+  courses.forEach(c => statuses[pctStatus(c.pct)]++);
+
+  el.innerHTML = `
+    <div style="max-width:700px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <span class="badge badge-green" style="font-size:12px;padding:6px 14px">✓ Aman: ${statuses.aman} MK</span>
+        <span class="badge badge-orange" style="font-size:12px;padding:6px 14px">⚠ Waspada: ${statuses.waspada} MK</span>
+        <span class="badge badge-red" style="font-size:12px;padding:6px 14px">✕ Kritis: ${statuses.kritis} MK</span>
+      </div>
+
+      <div class="course-list">
+        ${courses.map(c => `
+          <div class="course-card ${pctStatus(c.pct)}">
+            <div class="c-icon" style="background:rgba(13,43,85,.07)">${courseIcon(c.code)}</div>
+            <div class="c-body">
+              <div class="c-name">${c.name} <span class="td-mono" style="font-size:10px;color:var(--muted)">${c.code}</span></div>
+              <div class="c-sub">${c.dosen_name} · ${c.sks} SKS</div>
+              <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+                <div class="prog-wrap" style="flex:1"><div class="prog-fill" style="width:${c.pct}%;background:${gradeColor(c.pct)}"></div></div>
+                <small style="color:var(--muted);font-size:10px;white-space:nowrap">${c.hadir_count}/${c.total_sessions}</small>
+              </div>
+              ${c.pct < 75 ? `<div style="margin-top:6px;font-size:11px;color:${gradeColor(c.pct)};font-weight:600">
+                ${c.pct<60 ? '🚨 Kehadiran kritis! Segera hubungi dosen.' : '⚠️ Mendekati batas minimum 75%.'}
+              </div>` : ''}
+            </div>
+            <div class="c-pct" style="color:${gradeColor(c.pct)};background:${gradeColor(c.pct)}22">${c.pct}%</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="margin-top:20px;padding:14px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);font-size:12px;color:var(--muted)">
+        <strong>ℹ️ Keterangan Status:</strong><br>
+        <span style="color:var(--green)">■ Aman</span>: ≥75% kehadiran &nbsp;
+        <span style="color:var(--orange)">■ Waspada</span>: 60–74% &nbsp;
+        <span style="color:var(--red)">■ Kritis</span>: &lt;60% — tidak dapat ikut UAS
+      </div>
+    </div>
+  `;
+}
+
+// === NOTIFICATIONS ===
+async function renderNotifications(el) {
+  const notifs = await GET('/notifications');
+  await PATCH('/notifications/read-all', {});
+  document.getElementById('notif-dot').style.display = 'none';
+
+  const typeIcon = { success:'✅', warning:'⚠️', danger:'🚨', info:'📅' };
+
+  el.innerHTML = `
+    <div style="max-width:600px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="font-size:15px;font-weight:700;color:var(--navy)">${notifs.length} Notifikasi</h3>
+      </div>
+      <div class="notif-list">
+        ${notifs.length === 0 ? '<div class="empty-state"><div class="es-icon">🔔</div><p>Belum ada notifikasi</p></div>' :
+          notifs.map(n=>`
+            <div class="notif-item ${n.read_flag?'':'unread'}">
+              <div class="n-icon ${n.type}">${typeIcon[n.type]||'ℹ️'}</div>
+              <div class="n-body">
+                <div class="n-title">${n.title}</div>
+                <div class="n-text">${n.body}</div>
+                <div class="n-time">${timeAgo(n.created_at)}</div>
+              </div>
+              ${!n.read_flag?'<div class="unread-dot"></div>':''}
+            </div>
+          `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// === PROFILE ===
+async function renderProfile(el) {
+  const user = await GET('/auth/me');
+  const roleLabel = { admin:'Administrator', dosen:'Dosen', mahasiswa:'Mahasiswa' };
+  el.innerHTML = `
+    <div style="max-width:500px">
+      <div class="profile-card">
+        <div class="profile-avatar">${user.avatar||user.name[0]}</div>
+        <div class="profile-name">${user.name}</div>
+        <div class="profile-role">${roleLabel[user.role]||user.role} · ${user.prodi||user.fakultas||'Universitas Mahkota Tricom Unggul'}</div>
+
+        <div class="profile-info-grid">
+          ${user.nim?`<div class="pinfo"><div class="pi-label">NIM</div><div class="pi-val td-mono">${user.nim}</div></div>`:''}
+          ${user.nip?`<div class="pinfo"><div class="pi-label">NIP</div><div class="pi-val td-mono">${user.nip}</div></div>`:''}
+          <div class="pinfo"><div class="pi-label">Email</div><div class="pi-val">${user.email}</div></div>
+          <div class="pinfo"><div class="pi-label">Peran</div><div class="pi-val">${statusBadge(user.role)}</div></div>
+          ${user.prodi?`<div class="pinfo"><div class="pi-label">Program Studi</div><div class="pi-val">${user.prodi}</div></div>`:''}
+          ${user.fakultas?`<div class="pinfo"><div class="pi-label">Fakultas</div><div class="pi-val">${user.fakultas}</div></div>`:''}
+          ${user.angkatan?`<div class="pinfo"><div class="pi-label">Angkatan</div><div class="pi-val">${user.angkatan}</div></div>`:''}
+          <div class="pinfo"><div class="pi-label">Bergabung</div><div class="pi-val">${fmtDate(user.created_at)}</div></div>
+        </div>
+
+        <button class="btn btn-red" onclick="logout()" style="width:100%;justify-content:center">⏻ Keluar dari SIGMA</button>
+      </div>
+
+      <div style="margin-top:16px;text-align:center;color:var(--muted);font-size:12px">
+        SIGMA v1.0.0 · Universitas Mahkota Tricom Unggul · 2024/2025
+      </div>
+    </div>
+  `;
+}
+
+// === CREATE SESSION (DOSEN) ===
+let cdInterval = null;
+function clearCountdown() { if (cdInterval) { clearInterval(cdInterval); cdInterval = null; } }
+
+async function renderCreateSession(el, params={}) {
+  const courses = await GET('/courses');
+  const rooms = await GET('/rooms');
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+      <div>
+        <div class="qr-form-card">
+          <h3>⚙️ Konfigurasi Sesi Absensi</h3>
+          <div class="form-grid-2">
+            <div class="fgrp" style="grid-column:1/-1">
+              <label>Mata Kuliah</label>
+              <select id="sess-course-id" onchange="updatePertemuanMax()">
+                <option value="">-- Pilih Mata Kuliah --</option>
+                ${courses.map(c=>`<option value="${c.id}" data-done="${c.sessions_done||0}" data-total="${c.total_pertemuan}">${c.code} – ${c.name} (${c.total_students||0} mhs)</option>`).join('')}
+              </select>
+            </div>
+            <div class="fgrp">
+              <label>Pertemuan ke-</label>
+              <select id="sess-pertemuan">
+                <option value="">-- Pilih MK dulu --</option>
+              </select>
+            </div>
+            <div class="fgrp">
+              <label>Ruangan</label>
+              <select id="sess-room">
+                <option value="">-- Pilih Ruangan --</option>
+                ${rooms.map(r=>`<option value="${r.name}">${r.name}${r.floor?' ('+r.floor+')':''}</option>`).join('')}
+              </select>
+            </div>
+            <div class="fgrp">
+              <label>Durasi Sesi (menit)</label>
+              <input type="number" id="sess-duration" value="15" min="5" max="120">
+            </div>
+            <div class="fgrp">
+              <label>Lokasi Lat (opsional)</label>
+              <input type="text" id="sess-lat" placeholder="Gunakan lokasi saat ini">
+            </div>
+          </div>
+          <div class="fgrp" style="margin-top:10px">
+            <label>Catatan Sesi (opsional)</label>
+            <input type="text" id="sess-notes" placeholder="cth: Kelas pengganti, UTS, dll.">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-teal" onclick="generateQR()" id="gen-btn">🔄 Generate QR Code</button>
+            <button class="btn btn-ghost" onclick="useCurrentGeo()">📍 Pakai Lokasi GPS</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header"><h3>📌 Tips Penggunaan</h3></div>
+          <div style="font-size:13px;line-height:1.9;color:var(--muted)">
+            <div>1️⃣ Pilih mata kuliah dan pertemuan ke-berapa</div>
+            <div>2️⃣ Isi ruangan dan durasi (default 15 menit)</div>
+            <div>3️⃣ Klik <strong>"Generate QR Code"</strong></div>
+            <div>4️⃣ Tampilkan QR ke layar proyektor / minta mahasiswa input token</div>
+            <div>5️⃣ Mahasiswa wajib hadir di ruangan yang sama (validasi GPS)</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="qr-display-card" id="qr-display-card">
+          <h3>QR Code Sesi Absensi</h3>
+          <div class="qr-placeholder">
+            <div class="ph-icon">📷</div>
+            <p>Generate QR Code dengan mengisi form dan klik tombol "Generate"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  useCurrentGeo();
+}
+
+function updatePertemuanMax() {
+  const sel = document.getElementById('sess-course-id');
+  const opt = sel.options[sel.selectedIndex];
+  const done = parseInt(opt.dataset.done)||0;
+  const total = parseInt(opt.dataset.total)||16;
+  const pSel = document.getElementById('sess-pertemuan');
+  pSel.innerHTML = '';
+  for (let i = done+1; i <= total; i++) {
+    pSel.innerHTML += `<option value="${i}">Pertemuan ke-${i}</option>`;
+  }
+  if (done >= total) {
+    pSel.innerHTML = '<option value="">Semua pertemuan sudah selesai</option>';
+  }
+}
+
+function useCurrentGeo() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const latEl = document.getElementById('sess-lat');
+        if (latEl) latEl.value = pos.coords.latitude.toFixed(6);
+        state.geoLat = pos.coords.latitude;
+        state.geoLng = pos.coords.longitude;
+      }, () => {
+        state.geoLat = 3.5872; state.geoLng = 98.6672;
+      }, { timeout: 5000 }
+    );
+  }
+}
+
+async function generateQR() {
+  const courseId   = document.getElementById('sess-course-id')?.value;
+  const pertKe     = document.getElementById('sess-pertemuan')?.value;
+  const room       = document.getElementById('sess-room')?.value;
+  const duration   = document.getElementById('sess-duration')?.value;
+  const notes      = document.getElementById('sess-notes')?.value;
+
+  if (!courseId) { toast('Pilih mata kuliah terlebih dahulu','warning'); return; }
+  if (!pertKe)   { toast('Pilih nomor pertemuan','warning'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true; btn.textContent = '⏳ Generating...';
+
+  try {
+    const sess = await POST('/sessions', {
+      course_id:        parseInt(courseId),
+      pertemuan_ke:     parseInt(pertKe),
+      room:             room || 'Ruang Kelas',
+      duration_minutes: parseInt(duration)||15,
+      lat:              state.geoLat || 3.5872,
+      lng:              state.geoLng || 98.6672,
+      notes,
+    });
+
+    clearCountdown();
+    let secsLeft = Math.max(0, Math.floor((new Date(sess.expires_at)-new Date())/1000));
+
+    const card = document.getElementById('qr-display-card');
+    card.innerHTML = `
+      <h3>🟢 Sesi Aktif</h3>
+      <div class="qr-img-wrap">
+        <img src="${sess.qr_image}" alt="QR Code" onclick="openQRModal('${sess.qr_image}')">
+        <button class="qr-zoom-btn" onclick="openQRModal('${sess.qr_image}')">🔍</button>
+      </div>
+      <div class="qr-token-display">
+        <div class="label">TOKEN (KETIK MANUAL)</div>
+        <div class="token">${sess.token}</div>
+      </div>
+      <div class="countdown-badge" id="cd-badge">
+        <span>⏱</span>
+        <div>
+          <div style="font-size:9px;font-weight:600;opacity:.7">Sisa Waktu</div>
+          <div class="cd-num" id="cd-num">${secsToMMSS(secsLeft)}</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center">${sess.course_name}<br>Pertemuan ${sess.pertemuan_ke} · ${sess.room}</div>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('course-report',{courseId:'${sess.course_id}'})">📊 Lihat Kehadiran Live</button>
+    `;
+
+    cdInterval = setInterval(()=>{
+      secsLeft--;
+      const numEl = document.getElementById('cd-num');
+      const bdgEl = document.getElementById('cd-badge');
+      if (!numEl) { clearInterval(cdInterval); return; }
+      if (secsLeft <= 0) {
+        numEl.textContent = 'EXPIRED';
+        if (bdgEl) bdgEl.className = 'countdown-badge expired';
+        clearInterval(cdInterval);
+      } else {
+        numEl.textContent = secsToMMSS(secsLeft);
+        if (secsLeft < 60 && bdgEl) bdgEl.style.borderColor = 'rgba(255,140,66,.3)';
+      }
+    }, 1000);
+
+    toast('QR Code berhasil dibuat! Tampilkan ke mahasiswa.', 'success');
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+  btn.disabled = false; btn.textContent = '🔄 Generate QR Code';
+}
+
+// === SESSIONS HISTORY (DOSEN) ===
+async function renderSessions(el) {
+  const sessions = await GET('/sessions');
+  el.innerHTML = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>📋 Riwayat Sesi Absensi</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="navigate('live-monitor')">📡 Live Monitor</button>
+          <button class="btn btn-teal btn-sm" onclick="navigate('create-session')">+ Buat Sesi Baru</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+      ${sessions.length===0?'<div class="empty-state"><div class="es-icon">📋</div><p>Belum ada sesi absensi</p></div>':`
+        <table>
+          <thead><tr><th>MK</th><th>Pertemuan</th><th>Ruangan</th><th>Token</th><th>Hadir</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+          ${sessions.map(s=>{
+            const now = new Date(); const exp = new Date(s.expires_at);
+            const active = exp > now;
+            return `<tr>
+              <td><strong>${s.course_name}</strong></td>
+              <td>Ke-${s.pertemuan_ke}</td>
+              <td>${s.room}</td>
+              <td><span class="td-mono" style="font-size:12px;background:var(--bg);padding:2px 8px;border-radius:6px">${s.token}</span></td>
+              <td>${s.hadir_count}/${s.total_students}</td>
+              <td style="font-size:11px">${fmtDateTime(s.created_at)}</td>
+              <td>${active ? '<span class="badge badge-blue">🟢 Aktif</span>' : '<span class="badge badge-gray">Selesai</span>'}</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="navigate('live-monitor',{sessId:${s.id}})">📡 Monitor</button></td>
+            </tr>`;}).join('')}
+          </tbody>
+        </table>
+      `}
+      </div>
+    </div>
+  `;
+}
+
+// === LIVE MONITOR (DOSEN) ===
+let liveMonitorInterval = null;
+async function renderLiveMonitor(el, params={}) {
+  // Clear any existing polling
+  if (liveMonitorInterval) { clearInterval(liveMonitorInterval); liveMonitorInterval = null; }
+
+  // Get sessions for this dosen
+  const sessions = await GET('/sessions');
+  const activeSessions = sessions.filter(s => new Date(s.expires_at) > new Date());
+  const allSessions = sessions.slice(0, 20);
+
+  let selectedId = params.sessId || (activeSessions[0]?.id || allSessions[0]?.id || '');
+
+  el.innerHTML = `
+    <div class="table-card" style="margin-bottom:16px">
+      <div class="fgrp">
+        <label>Pilih Sesi yang Dipantau</label>
+        <select id="monitor-sess-sel" onchange="loadLiveData(this.value)" style="max-width:400px">
+          ${allSessions.map(s=>{
+            const active = new Date(s.expires_at)>new Date();
+            return `<option value="${s.id}" ${s.id==selectedId?'selected':''}>
+              ${active?'🟢':'⚫'} ${s.course_name} – P${s.pertemuan_ke} (${fmtDate(s.created_at)})
+            </option>`;
+          }).join('')}
+          ${allSessions.length===0?'<option value="">Belum ada sesi</option>':''}
+        </select>
+      </div>
+    </div>
+
+    <div id="live-monitor-body">
+      <div style="text-align:center;padding:40px;color:var(--muted)"><div class="spinner" style="margin:0 auto"></div><p style="margin-top:12px">Memuat data monitor...</p></div>
+    </div>
+  `;
+
+  window.loadLiveData = async (sessId) => {
+    if (!sessId) return;
+    const body = document.getElementById('live-monitor-body');
+    if (!body) return;
+    try {
+      const data = await GET('/sessions/'+sessId+'/live');
+      const { session, students, summary } = data;
+      const isActive = session.is_active;
+
+      const statusColor = { hadir:'var(--green)', izin:'var(--blue)', sakit:'var(--orange)', belum:'var(--muted)' };
+      const statusIcon  = { hadir:'✅', izin:'📋', sakit:'🤒', belum:'⏳' };
+      const statusLabel = { hadir:'Hadir', izin:'Izin', sakit:'Sakit', belum:'Belum Absen' };
+
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <div style="flex:1">
+            <h3 style="font-size:15px;font-weight:700;color:var(--navy)">${session.course_name} – Pertemuan ${session.pertemuan_ke}</h3>
+            <div style="font-size:12px;color:var(--muted)">${session.room} · ${fmtDateTime(session.created_at)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            ${isActive?'<span class="live-pulse"></span><span style="font-size:12px;font-weight:700;color:var(--green)">LIVE</span>':'<span style="font-size:12px;color:var(--muted)">Sesi Selesai</span>'}
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadLiveData(${sessId})">🔄 Refresh</button>
+        </div>
+
+        <div class="monitor-grid">
+          <div class="monitor-stat"><div class="ms-num" style="color:var(--green)">${summary.hadir}</div><div class="ms-label">✅ Hadir</div></div>
+          <div class="monitor-stat"><div class="ms-num" style="color:var(--blue)">${summary.izin}</div><div class="ms-label">📋 Izin</div></div>
+          <div class="monitor-stat"><div class="ms-num" style="color:var(--orange)">${summary.sakit}</div><div class="ms-label">🤒 Sakit</div></div>
+          <div class="monitor-stat"><div class="ms-num" style="color:var(--muted)">${summary.belum}</div><div class="ms-label">⏳ Belum</div></div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div class="prog-wrap" style="height:10px">
+            <div class="prog-fill" style="width:${summary.total>0?Math.round((summary.hadir+summary.izin+summary.sakit)/summary.total*100):0}%;background:linear-gradient(90deg,var(--green),var(--teal))"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right">${summary.total>0?Math.round((summary.hadir+summary.izin+summary.sakit)/summary.total*100):0}% mahasiswa sudah merespons (${summary.hadir+summary.izin+summary.sakit}/${summary.total})</div>
+        </div>
+
+        <div>
+          ${['hadir','izin','sakit','belum'].map(st => {
+            const grp = students.filter(s => s.att_status === st);
+            if (grp.length === 0) return '';
+            return `
+              <div style="margin-bottom:16px">
+                <div style="font-size:12px;font-weight:700;color:${statusColor[st]};margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">
+                  ${statusIcon[st]} ${statusLabel[st]} (${grp.length})
+                </div>
+                ${grp.map(s => `
+                  <div class="student-row ${st}">
+                    <div class="sr-avatar">${s.avatar||s.name[0]}</div>
+                    <div class="sr-body">
+                      <div class="sr-name">${s.name}</div>
+                      <div class="sr-nim">${s.nim||'-'} · ${s.prodi||'-'}</div>
+                      ${s.reason?`<div style="font-size:11px;color:var(--muted);font-style:italic">Alasan: ${s.reason}</div>`:''}
+                    </div>
+                    <div class="sr-badge">
+                      ${s.timestamp?`<span style="font-size:10px;color:var(--muted)">${fmtTime(s.timestamp)}</span>`:''}
+                      ${s.distance!==null&&st==='hadir'?`<span class="badge badge-gray" style="font-size:9px">${s.distance}m</span>`:''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    } catch(e) {
+      if (body) body.innerHTML = `<div class="empty-state"><div class="es-icon">❌</div><p>${e.message}</p></div>`;
+    }
+  };
+
+  if (selectedId) {
+    await loadLiveData(selectedId);
+    // Auto-refresh every 10 seconds if session is active
+    liveMonitorInterval = setInterval(async () => {
+      const selEl = document.getElementById('monitor-sess-sel');
+      if (!selEl) { clearInterval(liveMonitorInterval); return; }
+      const sid = selEl.value;
+      if (sid) await loadLiveData(sid);
+    }, 10000);
+  }
+}
+
+// === COURSE REPORT (DOSEN) ===
+async function renderCourseReport(el, params={}) {
+  const courses = await GET('/courses');
+  let selectedCourseId = params.courseId || (courses[0]?.id||'');
+
+  async function loadReport(cid) {
+    const data = await GET('/report/course/'+cid);
+    const pctList = data.students.map(s=>s.pct);
+    const avgPct  = pctList.length ? Math.round(pctList.reduce((a,b)=>a+b,0)/pctList.length) : 0;
+
+    document.getElementById('course-report-body').innerHTML = `
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="exportAttendancePDF(${cid})">📄 Unduh PDF Rekap</button>
+        <button class="btn btn-ghost" onclick="exportAttendanceCSV(${cid})">📋 Unduh CSV Data</button>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val">${data.totalSessions}</div><div class="stat-label">Total Sesi</div></div>
+        <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-val">${data.students.length}</div><div class="stat-label">Mahasiswa</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" style="color:${gradeColor(avgPct)}">${avgPct}%</div><div class="stat-label">Rata-rata</div></div>
+        <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-val" style="color:var(--orange)">${data.students.filter(s=>s.pct<75).length}</div><div class="stat-label">Di Bawah 75%</div></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header"><h3>📊 Rekap Per Mahasiswa</h3>
+          <input type="text" class="search-input" placeholder="Cari nama / NIM..." oninput="filterCRTable(this.value)">
+        </div>
+        <table id="cr-table">
+          <thead><tr><th>NIM</th><th>Nama Mahasiswa</th><th>Hadir</th><th>%</th><th>Progress</th><th>Status</th></tr></thead>
+          <tbody>
+          ${data.students.map(s=>`<tr data-search="${s.name.toLowerCase()} ${s.nim||''}">
+            <td class="td-mono">${s.nim||'-'}</td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.hadir_count}/${data.totalSessions}</td>
+            <td style="font-weight:700;color:${gradeColor(s.pct)}">${s.pct}%</td>
+            <td style="min-width:100px"><div class="prog-wrap"><div class="prog-fill" style="width:${s.pct}%;background:${gradeColor(s.pct)}"></div></div></td>
+            <td><span class="badge ${s.pct>=75?'badge-green':s.pct>=60?'badge-orange':'badge-red'}">${s.pct>=75?'✓ Aman':s.pct>=60?'⚠ Waspada':'✕ Kritis'}</span></td>
+          </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header"><h3>🗓️ Riwayat Sesi</h3></div>
+        ${data.sessions.map(s=>`
+          <div class="session-hist-card">
+            <div class="sh-num">P${s.pertemuan_ke}</div>
+            <div class="sh-body">
+              <div class="sh-title">Pertemuan ke-${s.pertemuan_ke}</div>
+              <div class="sh-sub">${s.room} · ${fmtDate(s.created_at)} ${fmtTime(s.created_at)}</div>
+            </div>
+            <div class="sh-right">
+              <div class="sh-pct" style="color:${gradeColor(Math.round(s.hadir_count/Math.max(data.students.length,1)*100))}">${s.hadir_count}</div>
+              <div class="sh-count">hadir</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    `;
+
+    window.exportAttendancePDF = async (cid) => {
+      try {
+        const token = localStorage.getItem('sigma_token');
+        const resp = await fetch('/api/report/course/'+cid+'/attendance-pdf', {
+          headers: token ? {'Authorization': 'Bearer '+token} : {}
+        });
+        if (!resp.ok) throw new Error('HTTP '+resp.status);
+        const blob = await resp.blob();
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'rekap-absensi-'+new Date().getTime()+'.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        toast('PDF berhasil diunduh', 'success');
+      } catch(e) {
+        toast('Gagal mengunduh PDF: '+e.message, 'error');
+      }
+    };
+
+    window.exportAttendanceCSV = async (cid) => {
+      try {
+        const recap = await GET('/report/course/'+cid+'/attendance-recap');
+        const course = recap.course;
+        const sessions = recap.sessions;
+        const students = recap.students;
+        const details = recap.sessionDetails;
+
+        // Build attendance map: student_nim -> {session_pertemuan: attended}
+        const attMap = {};
+        students.forEach(s => {
+          attMap[s.nim] = {};
+          sessions.forEach(ss => {
+            attMap[s.nim][ss.pertemuan_ke] = '❌';
+          });
+        });
+        
+        details.forEach(d => {
+          if (d.nim && d.pertemuan_ke !== null) {
+            attMap[d.nim][d.pertemuan_ke] = d.student_name ? '✓' : '❌';
+          }
+        });
+
+        // Build CSV
+        let csv = `REKAP ABSENSI - ${course.code} ${course.name}\n`;
+        csv += `Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}\n`;
+        csv += `Total Pertemuan: ${sessions.length}\n\n`;
+
+        // Headers
+        let headers = ['NIM', 'NAMA', 'PRODI'];
+        sessions.forEach(s => {
+          headers.push(`P${s.pertemuan_ke}`);
+        });
+        headers.push('TOTAL HADIR', 'PERSENTASE');
+        csv += headers.join(',') + '\n';
+
+        // Data rows
+        students.forEach(s => {
+          let row = [
+            `"${s.nim||'-'}"`,
+            `"${s.name}"`,
+            `"${s.prodi||'-'}"`
+          ];
+          let hadir = 0;
+          sessions.forEach(ss => {
+            const isHadir = attMap[s.nim] && attMap[s.nim][ss.pertemuan_ke] === '✓';
+            row.push(isHadir ? '✓' : '');
+            if (isHadir) hadir++;
+          });
+          row.push(hadir.toString());
+          row.push(`${s.pct}%`);
+          csv += row.join(',') + '\n';
+        });
+
+        // Footer
+        csv += '\n\nKeterangan:\n';
+        csv += '✓ = Hadir\n';
+        csv += '❌ = Tidak Hadir / Tidak Tercatat\n';
+
+        const link = document.createElement('a');
+        link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+        link.download = 'rekap-absensi-'+course.code+'-'+new Date().getTime()+'.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast('CSV berhasil diunduh', 'success');
+      } catch(e) {
+        console.error(e);
+        toast('Gagal mengunduh CSV: '+e.message, 'error');
+      }
+    };
+  }
+
+  el.innerHTML = `
+    <div class="table-card" style="margin-bottom:20px">
+      <div class="fgrp">
+        <label>Pilih Mata Kuliah</label>
+        <select id="cr-course-sel" onchange="crCourseChange(this.value)">
+          ${courses.map(c=>`<option value="${c.id}" ${c.id==selectedCourseId?'selected':''}>${c.code} – ${c.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div id="course-report-body"><div style="text-align:center;padding:40px;color:var(--muted)">Memuat data...</div></div>
+  `;
+
+  window.crCourseChange = async (v) => { await loadReport(v); };
+  window.filterCRTable  = (q) => {
+    const rows = document.querySelectorAll('#cr-table tbody tr');
+    rows.forEach(r => r.style.display = r.dataset.search.includes(q.toLowerCase()) ? '' : 'none');
+  };
+
+  if (selectedCourseId) await loadReport(selectedCourseId);
+}
+
+// === USERS (ADMIN) ===
+async function renderUsers(el) {
+  const users = await GET('/users');
+
+  el.innerHTML = `
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);max-width:600px">
+      <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-val">${users.filter(u=>u.role==='mahasiswa').length}</div><div class="stat-label">Mahasiswa</div></div>
+      <div class="stat-card"><div class="stat-icon">👨‍🏫</div><div class="stat-val">${users.filter(u=>u.role==='dosen').length}</div><div class="stat-label">Dosen</div></div>
+      <div class="stat-card"><div class="stat-icon">🔑</div><div class="stat-val">${users.filter(u=>u.role==='admin').length}</div><div class="stat-label">Admin</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>👥 Daftar Pengguna</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="text" class="search-input" placeholder="Cari nama/email..." oninput="filterUsersTable(this.value)">
+          <select class="search-input" style="width:120px" onchange="filterUsersRole(this.value)">
+            <option value="">Semua Peran</option>
+            <option value="mahasiswa">Mahasiswa</option>
+            <option value="dosen">Dosen</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <table id="users-table">
+        <thead><tr><th>ID</th><th>Nama</th><th>Email</th><th>Peran</th><th>NIM/NIP</th><th>Prodi</th><th>Fakultas</th></tr></thead>
+        <tbody>
+          ${users.map(u=>`<tr data-search="${u.name.toLowerCase()} ${u.email}" data-role="${u.role}">
+            <td class="td-mono">${u.id}</td>
+            <td><strong>${u.name}</strong></td>
+            <td style="font-size:12px">${u.email}</td>
+            <td>${statusBadge(u.role)}</td>
+            <td class="td-mono">${u.nim||u.nip||'-'}</td>
+            <td>${u.prodi||'-'}</td>
+            <td>${u.fakultas||'-'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  window.filterUsersTable = (q) => {
+    document.querySelectorAll('#users-table tbody tr').forEach(r =>
+      r.style.display = r.dataset.search.includes(q.toLowerCase()) ? '' : 'none');
+  };
+  window.filterUsersRole = (role) => {
+    document.querySelectorAll('#users-table tbody tr').forEach(r =>
+      r.style.display = (!role || r.dataset.role===role) ? '' : 'none');
+  };
+}
+
+// === COURSES (ADMIN) ===
+async function renderCourses(el) {
+  const courses = await GET('/courses');
+  el.innerHTML = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>🏫 Daftar Mata Kuliah</h3>
+        <input type="text" class="search-input" placeholder="Cari nama/kode..." oninput="filterCoursesTable(this.value)">
+      </div>
+      <table id="courses-table">
+        <thead><tr><th>Kode</th><th>Nama MK</th><th>SKS</th><th>Prodi</th><th>Fakultas</th><th>Dosen</th><th>Mahasiswa</th><th>Aksi</th></tr></thead>
+        <tbody>
+          ${courses.map(c=>{
+            const isCombined = c.prodi === 'Lintas Prodi' || c.name.includes('TI+SI');
+            return `<tr data-search="${c.name.toLowerCase()} ${c.code} ${c.prodi.toLowerCase()}">
+            <td class="td-mono">${c.code}</td>
+            <td><strong>${c.name}</strong>${isCombined ? ' <span style="color:var(--purple);font-weight:bold">👥</span>' : ''}</td>
+            <td>${c.sks}</td>
+            <td><span class="badge badge-blue" style="font-size:10px">${c.prodi}</span></td>
+            <td><span class="badge badge-navy" style="font-size:10px">${c.fakultas}</span></td>
+            <td style="font-size:12px">${c.dosen_name}</td>
+            <td>${c.total_students||0}</td>
+            <td><button class="btn btn-ghost btn-sm" onclick="navigate('course-report',{courseId:'${c.id}'})">Rekap</button></td>
+          </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  window.filterCoursesTable = (q) => {
+    document.querySelectorAll('#courses-table tbody tr').forEach(r =>
+      r.style.display = r.dataset.search.includes(q.toLowerCase()) ? '' : 'none');
+  };
+}
+
+// === ROOMS (ADMIN) ===
+async function renderRooms(el) {
+  const rooms = await GET('/rooms');
+  
+  el.innerHTML = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>🚪 Daftar Ruangan Kelas</h3>
+        <button class="btn btn-teal btn-sm" onclick="toggleRoomForm()">+ Tambah Ruangan</button>
+      </div>
+      
+      <div id="room-form" style="display:none;padding:20px;background:var(--bg);border-radius:var(--r-sm);margin-bottom:20px;border:1px solid var(--border)">
+        <h4>Tambah Ruangan Baru</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div class="fgrp">
+            <label>Nama Ruangan *</label>
+            <input type="text" id="room-name" placeholder="contoh: Socrates" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r-sm)">
+          </div>
+          <div class="fgrp">
+            <label>Lantai</label>
+            <input type="text" id="room-floor" placeholder="contoh: Lantai 25" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r-sm)">
+          </div>
+        </div>
+        <div class="fgrp" style="margin-bottom:12px">
+          <label>Kapasitas</label>
+          <input type="number" id="room-capacity" placeholder="contoh: 40" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r-sm)">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-blue" onclick="addRoom()">Simpan Ruangan</button>
+          <button class="btn btn-ghost" onclick="toggleRoomForm()">Batal</button>
+        </div>
+      </div>
+
+      <table id="rooms-table">
+        <thead><tr><th>No</th><th>Nama Ruangan</th><th>Lantai</th><th>Kapasitas</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+        <tbody>
+          ${rooms.map((r,i)=>`<tr>
+            <td>${i+1}</td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.floor||'-'}</td>
+            <td>${r.capacity||'-'}</td>
+            <td style="font-size:11px">${new Date(r.created_at).toLocaleDateString('id-ID')}</td>
+            <td><button class="btn btn-red btn-sm" onclick="deleteRoom(${r.id})">Hapus</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  window.toggleRoomForm = () => {
+    const form = document.getElementById('room-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.addRoom = async () => {
+    const name = document.getElementById('room-name')?.value?.trim();
+    const floor = document.getElementById('room-floor')?.value?.trim();
+    const capacity = parseInt(document.getElementById('room-capacity')?.value);
+    
+    if (!name) {
+      toast('Nama ruangan wajib diisi', 'warning');
+      return;
+    }
+    
+    try {
+      await POST('/rooms', { name, floor: floor || null, capacity: capacity || null });
+      toast('Ruangan berhasil ditambahkan', 'success');
+      renderRooms(el);
+    } catch(e) {
+      toast('Gagal tambah ruangan: '+e.message, 'error');
+    }
+  };
+
+  window.deleteRoom = async (rid) => {
+    if (!confirm('Hapus ruangan ini?')) return;
+    try {
+      await fetch('/api/rooms/'+rid, { method:'DELETE', headers:{'Authorization':'Bearer '+localStorage.getItem('sigma_token')} });
+      toast('Ruangan berhasil dihapus', 'success');
+      renderRooms(el);
+    } catch(e) {
+      toast('Gagal hapus ruangan: '+e.message, 'error');
+    }
+  };
+}
+
+// === ADMIN REPORT ===
+async function renderAdminReport(el) {
+  const semesters = await GET('/semesters').catch(()=>[]);
+  const data    = await GET('/admin/report');
+  const prodi   = await GET('/stats/prodi');
+  const attData = await GET('/admin/attendance-recap');
+  const { studentReport, prodiReport } = data;
+
+  const semFilter = el._semFilter || '';
+
+  el.innerHTML = `
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-val">${attData.overallStats?.total_students||0}</div>
+        <div class="stat-label">Total Mahasiswa</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-val">${attData.overallStats?.total_courses||0}</div>
+        <div class="stat-label">Total MK</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-val">${attData.overallStats?.total_sessions||0}</div>
+        <div class="stat-label">Total Sesi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" style="color:var(--green)">${attData.overallStats?.overall_attendance_rate||0}%</div>
+        <div class="stat-label">Rata-rata Kehadiran</div>
+      </div>
+    </div>
+
+    <div class="table-card" style="margin-bottom:20px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="fgrp" style="flex:1;min-width:200px">
+          <label>🗓️ Filter Semester</label>
+          <select id="sem-filter" onchange="adminFilterSemester(this.value)" style="width:100%">
+            <option value="">Semua Semester</option>
+            ${semesters.map(s=>`<option value="${s}" ${s===semFilter?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <button class="btn btn-teal" id="export-pdf-btn" onclick="exportAdminAttendancePDF()">📄 Unduh PDF</button>
+          <button class="btn btn-ghost" onclick="exportAdminAttendanceCSV()">📋 Unduh CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>📊 Rata-rata Kehadiran per Program Studi</h3>
+      <div class="bars-wrap">
+        ${(prodi||[]).map(p=>{
+          const maxP = Math.max(...(prodi||[]).map(x=>x.pct||0),1);
+          const h = Math.max(10, Math.round((p.pct||0)/maxP*120));
+          const color = (p.pct||0)>=75?'linear-gradient(to top,var(--green),#00E5A0)':(p.pct||0)>=60?'linear-gradient(to top,var(--orange),#FFB347)':'linear-gradient(to top,var(--red),#FF6B7A)';
+          return `<div class="bar-group">
+            <div class="bar-val-top">${p.pct||0}%</div>
+            <div class="bar-block" style="height:${h}px;background:${color}"></div>
+            <div class="bar-label">${(p.prodi||'').replace('Teknik ','Tek. ').replace('Sistem ','Sis. ').replace('Bisnis Digital','Bis. Dig.').replace('Agribisnis','Agribis.').replace('Akuntansi','Akuntansi').replace('Manajemen','Manaj.')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header"><h3>📊 Statistik per Program Studi</h3></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Program Studi</th><th>Fakultas</th><th>Total Mahasiswa</th><th>Terdaftar</th><th>Dengan Absensi</th><th>Rata-rata Kehadiran</th></tr></thead>
+        <tbody>
+          ${(attData.prodiStats||[]).map(p=>`<tr>
+            <td><strong>${p.prodi||'-'}</strong></td>
+            <td><span class="badge badge-navy" style="font-size:10px">${p.prodi?.includes('Agrib')||p.prodi?.includes('Infor')||p.prodi?.includes('Sistem')? 'FST':'FIS'}</span></td>
+            <td>${p.total_students||0}</td>
+            <td>${p.enrolled||0}</td>
+            <td>${p.with_attendance||0}</td>
+            <td><span class="badge ${(p.attendance_rate||0)>=75?'badge-green':(p.attendance_rate||0)>=60?'badge-orange':'badge-red'}">${(p.attendance_rate||0).toFixed(1)}%</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>📈 Rekap Mata Kuliah</h3>
+        <input type="text" class="search-input" placeholder="Cari kode/nama MK..." oninput="filterAdminCourses(this.value)">
+      </div>
+      <div style="overflow-x:auto">
+      <table id="admin-courses-table">
+        <thead><tr><th>Kode</th><th>Nama MK</th><th>Prodi</th><th>Dosen</th><th>Mahasiswa</th><th>Sesi</th><th>Absensi</th></tr></thead>
+        <tbody>
+          ${(attData.courses||[]).map(c=>`<tr data-search="${(c.code+' '+c.name).toLowerCase()}">
+            <td class="td-mono"><strong>${c.code}</strong></td>
+            <td>${c.name}</td>
+            <td><span class="badge badge-blue" style="font-size:10px">${(c.prodi||'').replace('Teknik ','').replace('Sistem ','Sis. ')}</span></td>
+            <td style="font-size:11px">${c.dosen_name||'-'}</td>
+            <td>${c.total_students||0}</td>
+            <td>${c.total_sessions||0}</td>
+            <td>${c.total_attendances||0}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>👥 Detail Kehadiran Per Mahasiswa</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" class="search-input" placeholder="Cari nama/NIM..." oninput="filterAR(this.value)">
+          <select class="search-input" style="width:150px" onchange="filterARProdi(this.value)">
+            <option value="">Semua Prodi</option>
+            ${[...new Set((studentReport||[]).map(s=>s.prodi))].map(p=>`<option value="${p}">${p}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+      <table id="ar-table">
+        <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>MK</th><th>Hadir</th><th>Rata-rata</th><th>Status</th></tr></thead>
+        <tbody>
+          ${(studentReport||[]).map(s=>`<tr data-search="${(s.name||'').toLowerCase()} ${s.nim||""}" data-prodi="${s.prodi||""}">
+            <td class="td-mono">${s.nim||'-'}</td>
+            <td><strong>${s.name}</strong></td>
+            <td style="font-size:11px">${s.prodi||'-'}</td>
+            <td>${s.mk_count||0}</td>
+            <td>${s.total_hadir||0}/${s.total_sessions||0}</td>
+            <td>${pctBadge(s.avg_pct||0)}</td>
+            <td><span class="badge ${(s.avg_pct||0)>=75?'badge-green':(s.avg_pct||0)>=60?'badge-orange':'badge-red'}">${(s.avg_pct||0)>=75?'✓ Aman':(s.avg_pct||0)>=60?'⚠ Waspada':'✕ Kritis'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  `;
+
+  window.adminFilterSemester = (sem) => {
+    el._semFilter = sem;
+    navigate('admin-report');
+  };
+
+  window.filterAdminCourses = (q) => {
+    document.querySelectorAll('#admin-courses-table tbody tr').forEach(r =>
+      r.style.display = r.dataset.search.includes(q.toLowerCase()) ? '' : 'none');
+  };
+  window.filterAR = (q) => {
+    document.querySelectorAll('#ar-table tbody tr').forEach(r =>
+      r.style.display = r.dataset.search.includes(q.toLowerCase()) ? '' : 'none');
+  };
+  window.filterARProdi = (p) => {
+    document.querySelectorAll('#ar-table tbody tr').forEach(r =>
+      r.style.display = (!p || r.dataset.prodi===p) ? '' : 'none');
+  };
+
+  window.exportAdminAttendancePDF = async () => {
+    const btn = document.getElementById('export-pdf-btn');
+    if (btn) { btn.disabled=true; btn.textContent='⏳ Membuat PDF...'; }
+    try {
+      const sem = document.getElementById('sem-filter')?.value || '';
+      const token = localStorage.getItem('sigma_token');
+      const url = '/api/admin/report-pdf' + (sem ? '?semester='+encodeURIComponent(sem) : '');
+      const resp = await fetch(url, { headers: token ? {'Authorization':'Bearer '+token} : {} });
+      if (!resp.ok) throw new Error('HTTP '+resp.status);
+      const blob = await resp.blob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'laporan-absensi-sigma-'+Date.now()+'.pdf';
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+      toast('📄 PDF berhasil diunduh!', 'success');
+    } catch(e) { toast('Gagal mengunduh PDF: '+e.message, 'error'); }
+    finally { if (btn) { btn.disabled=false; btn.textContent='📄 Unduh PDF'; } }
+  };
+
+  window.exportAdminAttendanceCSV = async () => {
+    try {
+      const recap = await GET('/admin/attendance-recap');
+      let csv = 'LAPORAN REKAP ABSENSI MAHASISWA\n';
+      csv += 'Tanggal Cetak,'+new Date().toLocaleDateString('id-ID')+'\n\n';
+      csv += 'STATISTIK KESELURUHAN\n';
+      csv += 'Total Mahasiswa,'+(recap.overallStats?.total_students||0)+'\n';
+      csv += 'Total MK,'+(recap.overallStats?.total_courses||0)+'\n';
+      csv += 'Total Sesi,'+(recap.overallStats?.total_sessions||0)+'\n';
+      csv += 'Rata-rata Kehadiran,'+(recap.overallStats?.overall_attendance_rate||0).toFixed(1)+'%\n\n';
+      csv += 'STATISTIK PER PROGRAM STUDI\n';
+      csv += 'Program Studi,Total Mahasiswa,Dengan Absensi,Rata-rata Kehadiran\n';
+      (recap.prodiStats||[]).forEach(p => {
+        csv += p.prodi+','+p.total_students+','+p.with_attendance+','+(p.attendance_rate||0).toFixed(1)+'%\n';
+      });
+      const link = document.createElement('a');
+      link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+      link.download = 'laporan-absensi-'+Date.now()+'.csv';
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      toast('Data CSV berhasil diunduh', 'success');
+    } catch(e) { toast('Gagal mengunduh CSV: '+e.message, 'error'); }
+  };
+}
+
+// ─── AUTH ─────────────────────────────────────────────────
+async function login() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn   = document.getElementById('login-btn');
+
+  errEl.style.display = 'none';
+  if (!email||!pw) { errEl.textContent='Email dan password wajib diisi.'; errEl.style.display='block'; return; }
+
+  btn.disabled = true; btn.textContent = '⏳ Memproses...';
+
+  try {
+    const data = await POST('/auth/login', { email, password: pw });
+    state.token = data.token;
+    state.user  = data.user;
+    localStorage.setItem('sigma_token', data.token);
+    localStorage.setItem('sigma_user', JSON.stringify(data.user));
+    showApp();
+  } catch(e) {
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Masuk ke SIGMA';
+}
+
+function logout() {
+  clearCountdown();
+  state.token = null; state.user = null;
+  localStorage.removeItem('sigma_token');
+  localStorage.removeItem('sigma_user');
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  toast('Berhasil keluar dari SIGMA', 'info');
+}
+
+function showApp() {
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+  renderNav();
+  navigate('dashboard');
+}
+
+// ─── SIDEBAR MOBILE ───────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  // Hamburger
+  document.getElementById('hamburger-btn')?.addEventListener('click', toggleSidebar);
+  document.getElementById('sidebar-overlay')?.addEventListener('click', closeSidebar);
+
+  // Login form keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-page')?.style.display !== 'none') login();
+  });
+
+  document.getElementById('login-btn')?.addEventListener('click', login);
+
+  // Hide loading
+  setTimeout(async () => {
+    document.getElementById('loading-screen').style.opacity = '0';
+    setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 400);
+
+    if (state.token && state.user) {
+      // Verify token still valid
+      try {
+        await GET('/auth/me');
+        showApp();
+      } catch {
+        logout();
+        document.getElementById('login-page').style.display = 'flex';
+      }
+    } else {
+      document.getElementById('login-page').style.display = 'flex';
+    }
+  }, 1000);
+});
+
+// QR Zoom Modal
+const qrModal = document.createElement('div');
+qrModal.id = 'qr-zoom-modal';
+qrModal.className = 'qr-modal';
+qrModal.innerHTML = `
+  <div class="qr-modal-content">
+    <button class="qr-modal-close" onclick="closeQRModal()">✕</button>
+    <img id="qr-zoom-img" src="" alt="QR Code Zoom">
+  </div>
+`;
+document.body.appendChild(qrModal);
+
+window.openQRModal = (imageSrc) => {
+  const img = document.getElementById('qr-zoom-img');
+  img.src = imageSrc;
+  const modal = document.getElementById('qr-zoom-modal');
+  modal.classList.add('active');
+};
+
+window.closeQRModal = () => {
+  const modal = document.getElementById('qr-zoom-modal');
+  modal.classList.remove('active');
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeQRModal();
+});
+</script>
+</body>
+</html>

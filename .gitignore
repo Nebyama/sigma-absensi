@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+sigma.db
+sigma.db-shm
+sigma.db-wal
+*.log
