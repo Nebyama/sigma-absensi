@@ -754,8 +754,18 @@ function renderNav() {
     </div>`;
 
   const u = state.user;
+  const ini = u.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const hasPhoto = u.photo_data && !u.photo_data.startsWith('__avatar__');
+  const avatarBg = (u.photo_data && u.photo_data.startsWith('__avatar__:'))
+    ? u.photo_data.replace('__avatar__:','')
+    : 'linear-gradient(135deg,var(--teal2),var(--mint))';
+
+  const avatarHtml = hasPhoto
+    ? `<img src="${u.photo_data}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+    : ini;
+
   document.getElementById('sidebar-user').innerHTML = `
-    <div class="sidebar-user-avatar">${u.avatar||u.name[0]}</div>
+    <div class="sidebar-user-avatar" style="${hasPhoto?'background:transparent':'background:'+avatarBg}">${avatarHtml}</div>
     <div>
       <div class="sidebar-user-name">${u.name.split(' ').slice(0,2).join(' ')}</div>
       <div class="sidebar-user-role">${u.role==='dosen'?'Dosen':u.role==='admin'?'Admin':'Mahasiswa'} · ${u.prodi||u.fakultas||'-'}</div>
@@ -763,7 +773,14 @@ function renderNav() {
     <button class="sidebar-logout" onclick="logout()" title="Logout">⏻</button>
   `;
 
-  document.getElementById('topbar-avatar').textContent = u.avatar || u.name[0];
+  const topbarAv = document.getElementById('topbar-avatar');
+  if (hasPhoto) {
+    topbarAv.innerHTML = `<img src="${u.photo_data}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    topbarAv.style.background = 'transparent';
+  } else {
+    topbarAv.textContent = ini;
+    topbarAv.style.background = avatarBg;
+  }
 }
 
 // ─── NAVIGATE ─────────────────────────────────────────────
@@ -1301,11 +1318,71 @@ async function renderNotifications(el) {
 async function renderProfile(el) {
   const user = await GET('/auth/me');
   const roleLabel = { admin:'Administrator', dosen:'Dosen', mahasiswa:'Mahasiswa' };
+
+  const defaultAvatars = [
+    { id:'av1', bg:'linear-gradient(135deg,#0288D1,#00B4D8)', label:'🌊 Biru' },
+    { id:'av2', bg:'linear-gradient(135deg,#00C896,#00E5FF)', label:'💚 Hijau Teal' },
+    { id:'av3', bg:'linear-gradient(135deg,#FF8C42,#FFD60A)', label:'🔥 Oranye' },
+    { id:'av4', bg:'linear-gradient(135deg,#9C27B0,#E040FB)', label:'💜 Ungu' },
+    { id:'av5', bg:'linear-gradient(135deg,#FF4757,#FF6B9D)', label:'❤️ Merah Muda' },
+    { id:'av6', bg:'linear-gradient(135deg,#0D2B55,#1565C0)', label:'🌑 Biru Tua' },
+  ];
+
+  const currentPhoto = user.photo_data || null;
+  const initials = user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+
   el.innerHTML = `
-    <div style="max-width:500px">
+    <div style="max-width:540px">
       <div class="profile-card">
-        <div class="profile-avatar">${user.avatar||user.name[0]}</div>
-        <div class="profile-name">${user.name}</div>
+
+        <!-- FOTO PROFIL -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px">
+          <div id="prof-avatar-display" style="
+            width:96px;height:96px;border-radius:50%;
+            background:${currentPhoto ? 'transparent' : defaultAvatars[0].bg};
+            display:flex;align-items:center;justify-content:center;
+            font-size:32px;font-weight:800;color:#fff;
+            overflow:hidden;cursor:pointer;border:3px solid var(--border);
+            box-shadow:0 4px 20px rgba(0,0,0,0.15);transition:transform .2s;
+          " onclick="document.getElementById('photo-upload-input').click()">
+            ${currentPhoto
+              ? `<img src="${currentPhoto}" style="width:100%;height:100%;object-fit:cover">`
+              : `<span>${initials}</span>`
+            }
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:center">
+            Klik foto untuk ganti dari galeri<br>
+            <span style="font-size:11px">Maks. 2MB · JPG/PNG</span>
+          </div>
+          <input type="file" id="photo-upload-input" accept="image/*" style="display:none" onchange="previewAndUploadPhoto(this)">
+        </div>
+
+        <!-- AVATAR BAWAAN SIGMA -->
+        <div style="background:var(--bg);border-radius:var(--r-sm);padding:14px;margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">🎨 Avatar Bawaan SIGMA</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            ${defaultAvatars.map(av => `
+              <div onclick="setDefaultAvatar('${av.id}','${av.bg}')" title="${av.label}" style="
+                width:48px;height:48px;border-radius:50%;
+                background:${av.bg};
+                display:flex;align-items:center;justify-content:center;
+                font-size:16px;font-weight:800;color:#fff;
+                cursor:pointer;border:3px solid transparent;
+                transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.15);
+              " id="${av.id}" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'">
+                ${initials}
+              </div>
+            `).join('')}
+          </div>
+          <div style="text-align:center;margin-top:10px">
+            <button class="btn btn-teal" onclick="clearCustomPhoto()" style="font-size:12px;padding:6px 14px">
+              🗑️ Hapus Foto & Gunakan Avatar
+            </button>
+          </div>
+        </div>
+
+        <!-- INFO PROFIL -->
+        <div class="profile-name" id="prof-name-display">${user.name}</div>
         <div class="profile-role">${roleLabel[user.role]||user.role} · ${user.prodi||user.fakultas||'Universitas Mahkota Tricom Unggul'}</div>
 
         <div class="profile-info-grid">
@@ -1319,7 +1396,7 @@ async function renderProfile(el) {
           <div class="pinfo"><div class="pi-label">Bergabung</div><div class="pi-val">${fmtDate(user.created_at)}</div></div>
         </div>
 
-        <button class="btn btn-red" onclick="logout()" style="width:100%;justify-content:center">⏻ Keluar dari SIGMA</button>
+        <button class="btn btn-red" onclick="logout()" style="width:100%;justify-content:center;margin-top:4px">⏻ Keluar dari SIGMA</button>
       </div>
 
       <div style="margin-top:16px;text-align:center;color:var(--muted);font-size:12px">
@@ -1328,6 +1405,114 @@ async function renderProfile(el) {
     </div>
   `;
 }
+
+async function previewAndUploadPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('Foto terlalu besar! Maksimal 2MB', 'error'); return; }
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result;
+    // Tampilkan preview
+    const disp = document.getElementById('prof-avatar-display');
+    if (disp) disp.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover">`;
+
+    // Compress dan simpan
+    try {
+      const compressed = await compressImage(base64, 400, 0.75);
+      await PATCH('/auth/photo', { photo_data: compressed });
+      // Update sidebar & topbar
+      updateAvatarUI(compressed);
+      toast('Foto profil berhasil diperbarui! 📸', 'success');
+    } catch(e) {
+      toast('Gagal menyimpan foto: ' + e.message, 'error');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function compressImage(base64, maxSize, quality) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > maxSize || h > maxSize) {
+        if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+        else { w = Math.round(w * maxSize / h); h = maxSize; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.src = base64;
+  });
+}
+
+async function setDefaultAvatar(avId, bg) {
+  const initials = state.user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const disp = document.getElementById('prof-avatar-display');
+  if (disp) {
+    disp.style.background = bg;
+    disp.innerHTML = `<span>${initials}</span>`;
+  }
+  try {
+    await PATCH('/auth/photo', { photo_data: `__avatar__:${bg}` });
+    updateAvatarUI(null, bg, initials);
+    toast('Avatar berhasil diganti! ✨', 'success');
+  } catch(e) {
+    toast('Gagal menyimpan avatar', 'error');
+  }
+}
+
+async function clearCustomPhoto() {
+  const initials = state.user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const defaultBg = 'linear-gradient(135deg,#0288D1,#00B4D8)';
+  const disp = document.getElementById('prof-avatar-display');
+  if (disp) {
+    disp.style.background = defaultBg;
+    disp.innerHTML = `<span>${initials}</span>`;
+  }
+  try {
+    await PATCH('/auth/photo', { photo_data: null });
+    updateAvatarUI(null, defaultBg, initials);
+    toast('Foto dihapus, avatar digunakan', 'success');
+  } catch(e) {
+    toast('Gagal menghapus foto', 'error');
+  }
+}
+
+function updateAvatarUI(photoData, bg, initials) {
+  const ini = initials || (state.user?.name?.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() || 'U');
+
+  // Simpan ke state agar persistent selama session
+  if (state.user) state.user.photo_data = photoData || (bg ? `__avatar__:${bg}` : null);
+
+  // Update topbar avatar
+  const topbarAv = document.getElementById('topbar-avatar');
+  if (topbarAv) {
+    if (photoData && !photoData.startsWith('__avatar__')) {
+      topbarAv.innerHTML = `<img src="${photoData}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+      topbarAv.style.background = 'transparent';
+    } else {
+      topbarAv.innerHTML = ini;
+      if (bg) topbarAv.style.background = bg;
+    }
+  }
+  // Update sidebar user avatar
+  const sideAv = document.querySelector('.sidebar-user-avatar');
+  if (sideAv) {
+    if (photoData && !photoData.startsWith('__avatar__')) {
+      sideAv.innerHTML = `<img src="${photoData}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+      sideAv.style.background = 'transparent';
+    } else {
+      sideAv.innerHTML = ini;
+      if (bg) sideAv.style.background = bg;
+    }
+  }
+}
+
 
 // === CREATE SESSION (DOSEN) ===
 let cdInterval = null;

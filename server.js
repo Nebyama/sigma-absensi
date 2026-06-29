@@ -44,9 +44,13 @@ CREATE TABLE IF NOT EXISTS users (
   fakultas   TEXT,
   angkatan   TEXT,
   avatar     TEXT,
+  photo_data TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 `);
+
+  // Migrasi: tambah photo_data jika belum ada
+  try { db.exec(`ALTER TABLE users ADD COLUMN photo_data TEXT`); } catch(e) {}
 
   db.exec(`
 CREATE TABLE IF NOT EXISTS courses (
@@ -459,8 +463,26 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 app.get('/api/auth/me', auth, (req, res) => {
-  const user = db.prepare('SELECT id,name,email,role,nim,nip,prodi,fakultas,angkatan,avatar,created_at FROM users WHERE id=?').get(req.user.id);
+  const user = db.prepare('SELECT id,name,email,role,nim,nip,prodi,fakultas,angkatan,avatar,photo_data,created_at FROM users WHERE id=?').get(req.user.id);
   res.json(user);
+});
+
+// Update foto profil (base64)
+app.patch('/api/auth/photo', auth, (req, res) => {
+  const { photo_data } = req.body;
+  if (!photo_data) return res.status(400).json({ error: 'photo_data diperlukan' });
+  // Max ~2MB base64
+  if (photo_data.length > 2800000) return res.status(400).json({ error: 'Foto terlalu besar, maksimal 2MB' });
+  db.prepare('UPDATE users SET photo_data=? WHERE id=?').run(photo_data, req.user.id);
+  res.json({ ok: true });
+});
+
+// Update profil (nama)
+app.patch('/api/auth/profile', auth, (req, res) => {
+  const { name } = req.body;
+  if (!name || !name.trim()) return res.status(400).json({ error: 'Nama tidak boleh kosong' });
+  db.prepare('UPDATE users SET name=? WHERE id=?').run(name.trim(), req.user.id);
+  res.json({ ok: true });
 });
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
